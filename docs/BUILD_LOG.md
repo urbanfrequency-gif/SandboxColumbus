@@ -5,3 +5,6 @@ Needs from owner: building footprints (Roof_Height, Base_Elev, Roof_Elev), zonin
 
 ## v0.3 (Dec 16, 2026) Layout from the owner's sketch
 Home page (welcome, city pills, features, key sites, mini map), 2D map with Layers panel (existing buildings and neighborhood overlay shown as disabled, "needs footprints" / "coming"), tilted 3D site view with an illustrative block (open land stacked 5 and 12 floors; not a zoning envelope). Routes: #home, #map, #dd-01. Multi-city ready: edit CITIES in index.html (New York listed as "coming later"). Also pushes v0.2 rent/zoning popups and data/assumptions.json into the repo.
+
+## v0.4 (Dec 17, 2026) Existing buildings in 3D
+data/buildings.geojson: 3,917 county footprints converted from EPSG:3735 to lat/long, Roof_Height (ft) converted to meters (property h), 6 buildings with no height default to 10 ft. Shown extruded in the 3D site view; "Existing buildings (outlines)" toggle in Layers on the 2D map (off by default). Base_Elev not used (all buildings extruded from the map surface).
