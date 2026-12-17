@@ -1,0 +1,25 @@
+{
+ "updated": "2026-12-15",
+ "status": "Draft assumptions, not yet reviewed",
+ "coverage": [0.5, 0.7],
+ "floors": [5, 12],
+ "efficiency": [0.8, 0.85],
+ "rent_psf_yr": [23.4, 26.86],
+ "rent_sources": [
+  {"label": "Low: Zumper, Downtown Columbus, $1.95/sf/month x 12 = $23.40", "date": "June 2026", "url": "https://www.zumper.com/rent-research/columbus-oh/downtown-columbus"},
+  {"label": "High: Apartments.com, Downtown average $1,616/month / 722 sf x 12 = $26.86", "date": "Nov 2025", "url": "https://www.apartments.com/rent-market-trends/columbus-oh/"}
+ ],
+ "efficiency_source": "Creator-decided assumption (not from a report), Dec 2026",
+ "zoning_sources": [
+  {"label": "Downtown Commission (City of Columbus)", "date": "accessed 2026-12-15", "url": "https://www.columbus.gov/Business-Development/Building-Zoning-Services/Boards-and-Commissions/Historic-Preservation-Development-Review-Boards-Commissions/Downtown-Commission"},
+  {"label": "Downtown Design Guidelines (City of Columbus)", "date": "accessed 2026-12-14", "url": "https://www.columbus.gov/files/sharedassets/city/v/1/business-and-development/archive/planning-document-library/downtown-design-guidelines-screen.pdf"},
+  {"label": "Columbus Code Ch. 3359 text (Zoneomics copy, not official Municode)", "date": "accessed 2026-10-12", "url": "https://www.zoneomics.com/code/columbus-OH/chapter_41"}
+ ],
+ "sites": {
+  "DD-01": {"acres": 7.64, "site_sf": 332798, "gross_sf_low": 832000, "gross_sf_high": 2796000},
+  "DD-02": {"acres": 5.7, "site_sf": 248292, "gross_sf_low": 621000, "gross_sf_high": 2086000},
+  "DD-03": {"acres": 6.95, "site_sf": 302742, "gross_sf_low": 757000, "gross_sf_high": 2543000},
+  "DD-04": {"acres": 0.7, "site_sf": 30492, "gross_sf_low": 76000, "gross_sf_high": 256000},
+  "DD-05": {"acres": 1.94, "site_sf": 84506, "gross_sf_low": 211000, "gross_sf_high": 710000}
+ }
+}

@@ -4,74 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sandbox Columbus</title>
-<meta name="claude:search" content="An interactive map of downtown Columbus, Ohio showing open parking lots and vacant land that could be redeveloped. Tap a red site to see its size, owners, last sale and county land value. Preview of a redevelopment map for developers, investors and students.">
+<meta name="claude:search" content="Sandbox is an interactive map of open parking lots and vacant land that could be redeveloped. Columbus, Ohio first. See a site's size, owners, last sale, land value, rough rent potential and a 3D block of what could fit. New York planned later.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
 <style>
-/* Layout idea: full-bleed map, one panel (bottom sheet on phones, left column on desktop) that swaps between a key-sites list and a site detail view. */
+/* Structure: three views in one page. Home (welcome + features + key sites), Map (2D top-down with layers), Site (tilted 3D with an illustrative block). City settings live in CITIES so New York can be added later. */
 :root{
-  --bg:#eef0f2; --land:#d7dce1; --land-line:#c6cdd4; --lot-prime:#eba9a0; --lot-infill:#f3d0cb;
-  --site:#c8102e; --site-line:#ffffff; --ink:#18202a; --muted:#5b6672; --panel:#ffffff; --line:#dfe4e9; --accent:#0b4f6c;
+  --bg:#eef0f2; --land:#d7dce1; --land-line:#c6cdd4; --lot-prime:#e5675a; --lot-infill:#f0a79d;
+  --site:#c8102e; --site-line:#ffffff; --ink:#18202a; --muted:#5b6672; --panel:#ffffff; --line:#dfe4e9; --accent:#0b4f6c; --accent-ink:#ffffff;
   --font-display:"Fraunces", Georgia, serif; --font-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#151a20; --land:#262e37; --land-line:#323c47; --lot-prime:#8a4a46; --lot-infill:#5d3a3a;
-    --site:#ff4d62; --site-line:#151a20; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0;
+    --site:#ff4d62; --site-line:#151a20; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#151a20; --land:#262e37; --land-line:#323c47; --lot-prime:#8a4a46; --lot-infill:#5d3a3a;
-  --site:#ff4d62; --site-line:#151a20; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0;
+  --site:#ff4d62; --site-line:#151a20; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
   color-scheme:dark;
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;overflow:hidden}
 #map{position:absolute;inset:0}
 button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;500;600&display=swap">
-</head>
-<body>
-<div id="map" role="application" aria-label="Map of downtown Columbus redevelopment sites"></div>
+[hidden]{display:none!important}
 
-<style>
+/* ---------- Home ---------- */
+#home{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:calc(14px + env(safe-area-inset-top)) 0 10px}
+.nav .logo{font-family:var(--font-display);font-weight:600;font-size:20px;margin-right:auto;letter-spacing:-.01em}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;min-height:38px}
+.pill[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill[disabled]{color:var(--muted);cursor:not-allowed}
+.pill small{font-weight:500;font-size:11px;margin-left:6px;color:var(--muted)}
+.hero{display:grid;gap:22px;padding:22px 0 30px;align-items:center}
+.hero h1{font-family:var(--font-display);font-weight:600;font-size:clamp(34px,9vw,60px);line-height:1.02;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.hero p.lede{font-size:17px;max-width:46ch;margin:0 0 18px;color:var(--ink)}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border-radius:12px;padding:12px 18px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--panel);min-height:46px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mini{background:var(--land);border:1px solid var(--line);border-radius:18px;overflow:hidden;aspect-ratio:4/3;position:relative}
+.mini svg{width:100%;height:100%;display:block}
+.mini .cap{position:absolute;left:12px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;color:var(--muted)}
+h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30px 0 12px}
+.feats{display:grid;gap:12px;grid-template-columns:1fr}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.feat h3{margin:0 0 4px;font-size:16px}
+.feat p{margin:0;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-bottom:8px;border:1px solid var(--accent);color:var(--accent)}
+.tag.soon{border-color:var(--line);color:var(--muted)}
+.hsites{display:grid;gap:12px;grid-template-columns:1fr}
+.hsite{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}
+.hsite:hover{border-color:var(--accent)}
+.foot{padding:30px 0 calc(40px + env(safe-area-inset-bottom));color:var(--muted);font-size:13px}
+@media (min-width:760px){
+  .hero{grid-template-columns:1.05fr 1fr;padding:44px 0 44px}
+  .feats{grid-template-columns:repeat(2,1fr)}
+  .hsites{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ---------- Map chrome ---------- */
 .top{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:5}
-.brand{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.brand{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px 8px;box-shadow:0 2px 10px rgba(0,0,0,.12);text-align:left}
 .brand h1{margin:0;font-family:var(--font-display);font-size:18px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
 .brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .tools{pointer-events:auto;display:flex;gap:8px}
 .tbtn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12);min-height:40px}
-.tbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
-#layers{display:none;position:absolute;top:calc(62px + env(safe-area-inset-top));right:16px;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.2);width:min(260px,calc(100vw - 32px))}
+#layers{display:none;position:absolute;top:calc(62px + env(safe-area-inset-top));right:16px;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.2);width:min(280px,calc(100vw - 32px))}
 #layers.open{display:block}
 #layers h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
 #layers label{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+#layers label.off{color:var(--muted)}
+#layers .sub2{margin-left:auto;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px}
 .sw{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);flex:none}
 .legend-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
-</style>
-<div class="top">
-  <div class="brand"><h1>Sandbox Columbus</h1><p>Downtown redevelopment map · preview</p></div>
-  <div class="tools">
-    <button class="tbtn" id="layersBtn" aria-expanded="false" aria-controls="layers">Layers</button>
-    <button class="tbtn" id="aboutBtn">About</button>
-  </div>
-</div>
-<div id="layers" role="group" aria-label="Map layers">
-  <h2>Layers</h2>
-  <label><span class="sw" style="background:var(--site)"></span><input type="checkbox" checked disabled id="lyS"> Launch sites</label>
-  <label><span class="sw" style="background:var(--lot-prime)"></span><input type="checkbox" checked id="lyP"> Other parking and vacant lots, 0.5+ acre</label>
-  <label><span class="sw" style="background:var(--lot-infill)"></span><input type="checkbox" checked id="lyI"> Other lots, 0.1 to 0.5 acre</label>
-  <label><span class="sw" style="background:var(--land)"></span><input type="checkbox" checked id="lyC"> All other unbuilt land</label>
-  <p class="legend-note">Shapes show land with no building on it. Streets appear as the gaps between them.</p>
-</div>
 
-<style>
 #panel{position:absolute;z-index:4;background:var(--panel);border:1px solid var(--line);box-shadow:0 -4px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;
   left:0;right:0;bottom:0;max-height:58%;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
 #panel .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0;flex:none}
@@ -83,15 +97,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .card:hover{border-color:var(--accent)}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--site)}
 .chip i{font-style:normal;background:var(--site);color:#fff;border-radius:999px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px}
-.card h3{margin:0;font-size:15px;line-height:1.25;font-weight:600}
-.card .meta{font-size:13px;color:var(--muted)}
+.card h3,.hsite h3{margin:0;font-size:15px;line-height:1.25;font-weight:600}
+.meta{font-size:13px;color:var(--muted)}
 #detail{display:none;overflow-y:auto;padding:0 16px 16px;min-height:0}
 #panel.detail #list,#panel.detail .sec-h{display:none}
 #panel.detail #detail{display:block}
 .back{display:flex;gap:6px;align-items:center;margin:10px 0 4px;background:none;border:0;padding:6px 0;color:var(--accent);font-weight:600;font-size:14px;min-height:40px}
 #detail h2{margin:2px 0 6px;font-family:var(--font-display);font-size:21px;line-height:1.2;font-weight:600;text-wrap:balance}
-#detail .blurb{margin:0 0 12px;color:var(--ink);max-width:62ch}
-.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0;margin:0;border-top:1px solid var(--line)}
+#detail .blurb{margin:0 0 12px;max-width:62ch}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);margin:0;border-top:1px solid var(--line)}
 .facts dt,.facts dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .facts dt{color:var(--muted)}
 .facts dd{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -99,6 +113,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .flag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;color:var(--muted)}
 .note{margin:12px 0 0;font-size:12px;color:var(--muted)}
 .share{margin-top:10px;font-size:13px}
+.badge{display:inline-block;font-size:11px;font-weight:600;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:1px 8px;margin:4px 0 0}
+.sub{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.big{font-weight:600;font-size:15px}
+.key3d{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13px}
+.key3d span{display:flex;align-items:center;gap:8px}
+.key3d i{width:14px;height:14px;border-radius:3px;flex:none}
+#about .src{font-size:13px}
 .pin{width:26px;height:26px;border-radius:999px;background:#fff;color:var(--site);border:2px solid var(--site);display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:pointer;font-family:var(--font-body)}
 .pin.on{background:var(--site);color:#fff;transform:scale(1.15)}
 @media (min-width:820px){
@@ -107,22 +128,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   #list{flex-direction:column;overflow-x:visible;overflow-y:auto;scroll-snap-type:none;padding-bottom:16px}
   .card{flex:none}
   .top{left:380px}
-  #layers{right:16px}
 }
 .maplibregl-popup-content{background:var(--panel);color:var(--ink);font-family:var(--font-body);font-size:13px;border-radius:10px;padding:10px 12px;max-width:240px}
 .maplibregl-popup-tip{display:none}
 .maplibregl-popup-close-button{color:var(--ink)}
 .maplibregl-popup-content b{display:block;margin-bottom:2px}
-</style>
-<aside id="panel" aria-label="Key sites">
-  <div class="grab"></div>
-  <div class="sec-h"><h2>Key sites</h2><span id="count">Discovery District pilot</span></div>
-  <div id="list"><p class="meta" style="padding:0 0 12px">Loading sites…</p></div>
-  <div id="detail" aria-live="polite"></div>
-</aside>
 
-<style>
-#about{position:fixed;inset:0;z-index:20;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center}
+#about{position:fixed;inset:0;z-index:40;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center}
 #about.open{display:flex}
 #about .sheet{background:var(--panel);width:min(640px,100%);max-height:88%;overflow-y:auto;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
 #about h2{font-family:var(--font-display);font-size:22px;margin:0 0 6px;font-weight:600}
@@ -132,19 +144,89 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .close{float:right;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:600}
 @media (min-width:820px){#about{align-items:center}#about .sheet{border-radius:16px}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;500;600&display=swap">
+</head>
+<body>
+<div id="map" role="application" aria-label="Map of redevelopment sites"></div>
+
+<div class="top" id="mapTop" hidden>
+  <button class="brand" id="homeBtn" aria-label="Back to home"><h1 id="brandName">Sandbox</h1><p id="brandSub">Redevelopment map · preview</p></button>
+  <div class="tools">
+    <button class="tbtn" id="layersBtn" aria-expanded="false" aria-controls="layers">Layers</button>
+    <button class="tbtn" id="aboutBtn">About</button>
+  </div>
+</div>
+<div id="layers" role="group" aria-label="Map layers">
+  <h2>Layers</h2>
+  <label><span class="sw" style="background:var(--site)"></span><input type="checkbox" checked disabled> Launch sites</label>
+  <label><span class="sw" style="background:var(--lot-prime)"></span><input type="checkbox" checked id="lyP"> Other lots, 0.5+ acre</label>
+  <label><span class="sw" style="background:var(--lot-infill)"></span><input type="checkbox" checked id="lyI"> Other lots, 0.1 to 0.5 acre</label>
+  <label><span class="sw" style="background:var(--land)"></span><input type="checkbox" checked id="lyC"> All other unbuilt land</label>
+  <label class="off"><span class="sw" style="background:none"></span><input type="checkbox" disabled> Existing buildings (outlines)<span class="sub2">needs footprints</span></label>
+  <label class="off"><span class="sw" style="background:none"></span><input type="checkbox" disabled> Neighborhood overlay<span class="sub2">coming</span></label>
+  <p class="legend-note">Shapes show land with no building on it. Streets appear as the gaps between them.</p>
+</div>
+
+<aside id="panel" aria-label="Key sites" hidden>
+  <div class="grab"></div>
+  <div class="sec-h"><h2>Key sites</h2><span id="count"></span></div>
+  <div id="list"><p class="meta" style="padding:0 0 12px">Loading sites…</p></div>
+  <div id="detail" aria-live="polite"></div>
+</aside>
+
+<main id="home">
+  <div class="wrap">
+    <nav class="nav" aria-label="City">
+      <span class="logo">Sandbox</span>
+      <span id="cityPills" style="display:contents"></span>
+      <button class="pill" id="featBtn">Features</button>
+    </nav>
+    <section class="hero">
+      <div>
+        <h1>Welcome to Sandbox</h1>
+        <p class="lede">See the empty land in a city and what could be built on it. Start with downtown Columbus: parking lots and vacant lots, with the numbers behind each one.</p>
+        <div class="ctas">
+          <button class="btn primary" id="openMap">Open the Columbus map</button>
+          <button class="btn" id="featBtn2">What you can do</button>
+        </div>
+      </div>
+      <div class="mini" aria-hidden="true"><svg id="miniSvg" preserveAspectRatio="xMidYMid slice"></svg><span class="cap">Discovery District, Columbus</span></div>
+    </section>
+    <section id="features">
+      <h2 class="sec">Features</h2>
+      <div class="feats">
+        <div class="feat"><span class="tag">Live</span><h3>Find open land</h3><p>A top-down map of parking lots and vacant land, sized and sorted by how big the connected open area is.</p></div>
+        <div class="feat"><span class="tag">Live</span><h3>Click a site</h3><p>Size, owners, last sale, county land value, and a rough range for the building and rent it could support.</p></div>
+        <div class="feat"><span class="tag">Preview</span><h3>See it in 3D</h3><p>Tilt the view and see a block showing how much could fit. Right now it is an illustration, not a zoning envelope.</p></div>
+        <div class="feat"><span class="tag soon">Coming</span><h3>Layers</h3><p>Existing buildings, neighborhood population and amenities, and zoning, switched on and off over the map.</p></div>
+      </div>
+    </section>
+    <section>
+      <h2 class="sec">Key sites</h2>
+      <div class="hsites" id="hsites"></div>
+    </section>
+    <p class="foot">Planning tool, not an appraisal. Data: Franklin County Auditor GIS. Built by <span class="soon">your name here</span>. <button class="pill" id="aboutBtn2" style="margin-left:6px">About and methodology</button></p>
+  </div>
+</main>
+
 <div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT">
   <div class="sheet">
     <button class="close" id="aboutClose">Close</button>
     <h2 id="aboutT">About this map</h2>
-    <p>Sandbox Columbus maps downtown surface parking lots and vacant land that could hold new buildings. This preview covers five sites in and around the Discovery District.</p>
+    <p id="aboutLede"></p>
     <h3>Built by</h3>
     <p class="soon">Your name, role and a link go here.</p>
     <h3>How the numbers work</h3>
     <ul>
       <li><b>Unbuilt land</b> is each parcel minus the footprints of buildings on it, so a lot beside an existing building shows only its open part.</li>
       <li><b>Owners, sales and county land value</b> come from a Franklin County Auditor GIS export (December 2026). A recorded sale can be old, nominal or between related parties.</li>
-      <li><b>Zoning, cost ranges and rent potential</b> are not shown yet. They arrive in the next phase, each with a dated source.</li>
+      <li><b>The 3D block</b> stacks each site's open land up to the low and high floor counts below. It is an illustration, not a zoning envelope.</li>
+      <li><b>Cost ranges</b> are not shown yet. They arrive in the next phase, each with a dated source.</li>
     </ul>
+    <h3>Methodology (draft assumptions, not yet reviewed)</h3>
+    <div id="meth" class="src">Loading…</div>
     <h3>Please note</h3>
     <p>This is a planning tool, not an appraisal, legal description or financial advice. Verify every figure with the county and the City of Columbus before relying on it.</p>
   </div>
@@ -157,19 +239,30 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   var money=function(n){return n>0?'$'+Math.round(n).toLocaleString('en-US'):null};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var css=function(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()};
-  var SITES=[], BY={}, selected=null, markers={};
-  var isDesk=function(){return window.matchMedia('(min-width:820px)').matches};
   var nice=function(s){return esc(s.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()}).replace(/\b(Llc|Lp|Ltd|Inc|Co)\b/g,function(m){return m==='Co'?'Co':m.toUpperCase()}))};
+  var isDesk=function(){return window.matchMedia('(min-width:820px)').matches};
+
+  /* To add a city later: add an entry with active:true and a dataPath folder holding the same five files. */
+  var CITIES={
+    columbus:{name:'Columbus',active:true,dataPath:'data/',center:[-82.987,39.965],zoom:14.3,area:'Discovery District pilot',
+      source:'Franklin County Auditor GIS, Dec 2026',
+      about:'Sandbox Columbus maps downtown surface parking lots and vacant land that could hold new buildings. This preview covers five sites in and around the Discovery District.'},
+    newyork:{name:'New York',active:false,note:'later'}
+  };
+  var CITY='columbus', C=CITIES[CITY];
+  var SITES=[], BY={}, selected=null, markers={}, AS=null, ready=false, view='';
+  var M_PER_FLOOR=3.5;
 
   var map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')||'#eef0f2'}}]},
-    center:[-82.987,39.965],zoom:14.3,minZoom:11,maxZoom:19,attributionControl:false,dragRotate:false,pitchWithRotate:false});
+    center:C.center,zoom:C.zoom,minZoom:11,maxZoom:19,maxPitch:70,attributionControl:false,dragRotate:false,pitchWithRotate:true});
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');
-  map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Data: Franklin County Auditor GIS, Dec 2026'}));
+  map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Data: '+C.source}));
 
-  function pad(){return isDesk()?{top:80,bottom:40,left:420,right:40}:{top:90,bottom:Math.round(window.innerHeight*0.42),left:30,right:30}}
-  function fitAll(){var b=new maplibregl.LngLatBounds();SITES.forEach(function(s){b.extend([s.bbox[0],s.bbox[1]]);b.extend([s.bbox[2],s.bbox[3]])});map.fitBounds(b,{padding:pad(),duration:0})}
-  function fitSite(s){map.fitBounds([[s.bbox[0],s.bbox[1]],[s.bbox[2],s.bbox[3]]],{padding:pad(),maxZoom:17.2,duration:700})}
+  function pad(){return isDesk()?{top:80,bottom:40,left:420,right:40}:{top:90,bottom:Math.round(window.innerHeight*0.45),left:30,right:30}}
+  function fitAll(anim){var b=new maplibregl.LngLatBounds();SITES.forEach(function(s){b.extend([s.bbox[0],s.bbox[1]]);b.extend([s.bbox[2],s.bbox[3]])});map.fitBounds(b,{padding:pad(),duration:anim?700:0,pitch:0,bearing:0})}
+  function fitSite(s,tilt){map.fitBounds([[s.bbox[0],s.bbox[1]],[s.bbox[2],s.bbox[3]]],{padding:pad(),maxZoom:tilt?17:17.2,duration:900,pitch:tilt?58:0,bearing:tilt?-25:0})}
+  function rotation(on){if(on){map.dragRotate.enable();map.touchZoomRotate.enableRotation()}else{map.dragRotate.disable();map.touchZoomRotate.disableRotation()}}
 
   function applyTheme(){
     if(!map.getLayer('ctx'))return;
@@ -177,84 +270,163 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     map.setPaintProperty('ctx','fill-color',css('--land'));map.setPaintProperty('ctxl','line-color',css('--land-line'));
     map.setPaintProperty('lotP','fill-color',css('--lot-prime'));map.setPaintProperty('lotI','fill-color',css('--lot-infill'));
     map.setPaintProperty('site','fill-color',css('--site'));map.setPaintProperty('siteL','line-color',css('--site-line'));
+    map.setPaintProperty('envLo','fill-extrusion-color',css('--site'));map.setPaintProperty('envHi','fill-extrusion-color',css('--site'));
   }
 
+  /* ---------- Home ---------- */
+  function renderPills(){
+    $('#cityPills').innerHTML=Object.keys(CITIES).map(function(k){var c=CITIES[k];
+      return '<button class="pill" data-city="'+k+'"'+(k===CITY?' aria-current="true"':'')+(c.active?'':' disabled aria-disabled="true"')+'>'+esc(c.name)+(c.active?'':'<small>coming later</small>')+'</button>'}).join('');
+  }
+  function renderHomeSites(){
+    $('#hsites').innerHTML=SITES.map(function(s,i){
+      return '<button class="hsite" data-id="'+s.id+'"><span class="chip"><i>'+(i+1)+'</i>'+s.id+'</span><h3>'+esc(s.name)+'</h3><span class="meta">'+s.acres.toFixed(1)+' acres open · '+nice(s.owners[0])+'</span></button>'}).join('');
+    $('#hsites').querySelectorAll('.hsite').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.id.toLowerCase())})});
+  }
+  function drawMini(sitesGJ,lotsGJ){
+    var b=[1e9,1e9,-1e9,-1e9];
+    sitesGJ.features.forEach(function(f){walk(f.geometry,function(x,y){b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)})});
+    var px=(b[2]-b[0])*.35,py=(b[3]-b[1])*.35;b=[b[0]-px,b[1]-py,b[2]+px,b[3]+py];
+    var k=Math.cos(39.96*Math.PI/180),W=(b[2]-b[0])*k,H=b[3]-b[1];
+    function path(g){var d='';(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(function(poly){poly.forEach(function(r){
+      d+=r.map(function(p,i){return (i?'L':'M')+((p[0]-b[0])*k).toFixed(6)+' '+((b[3]-p[1])).toFixed(6)}).join('')+'Z'})});return d}
+    var lots='',sites='';
+    lotsGJ.features.forEach(function(f){var c=f.geometry.coordinates[0][0];if(c[0]>b[0]&&c[0]<b[2]&&c[1]>b[1]&&c[1]<b[3])lots+=path(f.geometry)});
+    sitesGJ.features.forEach(function(f){sites+=path(f.geometry)});
+    var sw=H/220;
+    $('#miniSvg').setAttribute('viewBox','0 0 '+W+' '+H);
+    $('#miniSvg').innerHTML='<path d="'+lots+'" fill="var(--lot-prime)" fill-rule="evenodd" opacity=".75"/><path d="'+sites+'" fill="var(--site)" fill-rule="evenodd" stroke="var(--panel)" stroke-width="'+sw+'"/>';
+  }
+  function walk(g,fn){(g.type==='Polygon'?[g.coordinates]:g.coordinates).forEach(function(p){p.forEach(function(r){r.forEach(function(c){fn(c[0],c[1])})})})}
+
+  /* ---------- Site panel ---------- */
   function renderList(){
+    $('#count').textContent=C.area;
     $('#list').innerHTML=SITES.map(function(s,i){
-      return '<button class="card" data-id="'+s.id+'"><span class="chip"><i>'+(i+1)+'</i>'+s.id+'</span><h3>'+esc(s.name)+'</h3><span class="meta">'+s.acres.toFixed(1)+' acres open · '+nice(s.owners[0])+'</span></button>';
-    }).join('');
-    $('#list').querySelectorAll('.card').forEach(function(b){b.addEventListener('click',function(){select(b.dataset.id,true)})});
+      return '<button class="card" data-id="'+s.id+'"><span class="chip"><i>'+(i+1)+'</i>'+s.id+'</span><h3>'+esc(s.name)+'</h3><span class="meta">'+s.acres.toFixed(1)+' acres open · '+nice(s.owners[0])+'</span></button>'}).join('');
+    $('#list').querySelectorAll('.card').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.id.toLowerCase())})});
   }
-
+  function sf(n){return Math.round(n).toLocaleString('en-US')+' sf'}
+  function mm(n){return '$'+(Math.round(n/1e5)/10).toFixed(1)+'M'}
+  function calc(s){var a=AS.sites[s.id];if(!a)return null;var e=AS.efficiency,r=AS.rent_psf_yr;
+    return {lo:a.gross_sf_low,hi:a.gross_sf_high,rlo:a.gross_sf_low*e[0],rhi:a.gross_sf_high*e[1],glo:a.gross_sf_low*e[0]*r[0],ghi:a.gross_sf_high*e[1]*r[1]}}
   function fact(k,v,soon){return '<dt>'+k+'</dt><dd'+(soon?' class="soon"':'')+'>'+v+'</dd>'}
   function renderDetail(s){
-    var ls=s.last_sale;
+    var ls=s.last_sale, c=calc(s);
     var owners=s.owners.map(nice).join('<br>')+(s.more_owners?'<br>+ '+s.more_owners+' more':'');
     var rows=fact('Open land',s.acres.toFixed(2)+' acres across '+s.parcels+' parcel'+(s.parcels>1?'s':''))
       +fact('Owner'+(s.owners.length>1?'s':''),owners)
       +fact('Last recorded sale',ls?money(ls.price)+' ('+ls.date.slice(0,4)+')'+'<span class="flag">may be old</span>':'None on record'+(s.exempt?'<span class="flag">tax-exempt owner</span>':''))
       +fact('County land value',money(s.land_value)||'Not assessed (tax-exempt)')
-      +fact('Zoning','Not yet verified',true)
-      +fact('Development cost range','Coming in the next phase',true)
-      +fact('Rent potential','Coming in the next phase',true);
-    $('#detail').innerHTML='<button class="back" id="back">← All sites</button><span class="chip"><i>'+(SITES.indexOf(s)+1)+'</i>'+s.id+'</span><h2>'+esc(s.name)+'</h2><p class="blurb">'+esc(s.blurb)+'</p><dl class="facts">'+rows+'</dl>'
+      +fact('Zoning','<span class="big">Downtown District (Columbus Code Ch. 3359), presumed</span><span class="sub">Parcel-level zoning not yet verified.</span><span class="sub">Per City guidelines: no maximum height, 3-story minimum, Downtown Commission review. <a href="'+esc(AS.zoning_sources[1].url)+'" target="_blank" rel="noopener">Downtown Design Guidelines</a> · <a href="'+esc(AS.zoning_sources[0].url)+'" target="_blank" rel="noopener">Downtown Commission</a></span>')
+      +(c?fact('Buildable size','<span class="big">'+sf(c.lo)+' to '+sf(c.hi)+' gross</span><span class="sub">Rough estimate: '+Math.round(AS.coverage[0]*100)+'-'+Math.round(AS.coverage[1]*100)+'% coverage, '+AS.floors[0]+'-'+AS.floors[1]+' floors.</span>')
+      +fact('Neighborhood rents (Downtown)','<span class="big">$'+AS.rent_psf_yr[0].toFixed(2)+' to $'+AS.rent_psf_yr[1].toFixed(2)+' per sf per year</span><span class="sub">Residential asking rents.</span>')
+      +fact('Gross rent potential','<span class="big">'+mm(c.glo)+' to '+mm(c.ghi)+' a year</span><span class="sub">Gross rent potential, annual, rough range, asking rents. Residential only.</span><span class="badge">Draft assumptions, not yet reviewed</span><span class="sub">'+sf(c.rlo)+' to '+sf(c.rhi)+' rentable ('+Math.round(AS.efficiency[0]*100)+'-'+Math.round(AS.efficiency[1]*100)+'%) x rent above. See About for sources.</span>'):'')
+      +fact('Development cost range','Next phase',true);
+    $('#detail').innerHTML='<button class="back" id="back">← All sites</button><span class="chip"><i>'+(SITES.indexOf(s)+1)+'</i>'+s.id+'</span><h2>'+esc(s.name)+'</h2><p class="blurb">'+esc(s.blurb)+'</p>'
+      +'<div class="key3d" aria-label="3D view key"><span><i style="background:var(--site)"></i>Solid block: open land stacked '+AS.floors[0]+' floors high</span><span><i style="background:var(--site);opacity:.35"></i>Light block: stacked '+AS.floors[1]+' floors high</span><span class="sub" style="margin:0">Illustration, not a zoning envelope. Surrounding buildings need a footprints file. Drag with two fingers or right-click to rotate.</span></div>'
+      +'<dl class="facts">'+rows+'</dl>'
       +'<p class="share">Link to this site: <a href="#'+s.id.toLowerCase()+'">#'+s.id.toLowerCase()+'</a></p><p class="note">Estimates from county records. Not an appraisal. Verify before relying on any figure.</p>';
-    $('#back').addEventListener('click',function(){deselect(true)});
+    $('#back').addEventListener('click',function(){go('map')});
   }
 
-  function select(id,fly){
-    var s=BY[id.toUpperCase()]; if(!s)return;
-    selected=s.id; renderDetail(s); $('#panel').classList.add('detail'); $('#detail').scrollTop=0;
+  function renderMeth(){
+    var p=function(x){return Math.round(x*100)+'%'};
+    var h='<ul><li><b>Zoning:</b> presumed Downtown District, Columbus Code Ch. 3359. Parcel-level zoning is not yet verified.</li>'
+    +'<li><b>Size (rough estimate):</b> open acres x 43,560 sf, x '+p(AS.coverage[0])+' to '+p(AS.coverage[1])+' coverage, x '+AS.floors[0]+' to '+AS.floors[1]+' floors = gross sf. These are our assumptions, not code limits.</li>'
+    +'<li><b>Efficiency:</b> rentable sf = gross sf x '+p(AS.efficiency[0])+' (low) to '+p(AS.efficiency[1])+' (high). '+esc(AS.efficiency_source)+'.</li>'
+    +'<li><b>Rent, residential only, asking rents:</b> $'+AS.rent_psf_yr[0].toFixed(2)+' (low) to $'+AS.rent_psf_yr[1].toFixed(2)+' (high) per sf per year. Annual gross rent potential = rentable sf x rent, rounded to $0.1M. Not effective rents, no vacancy, no expenses.</li>'
+    +'<li><b>3D block:</b> each site\'s open land extruded '+(AS.floors[0]*M_PER_FLOOR)+' m ('+AS.floors[0]+' floors) and '+(AS.floors[1]*M_PER_FLOOR)+' m ('+AS.floors[1]+' floors) at '+M_PER_FLOOR+' m per floor.</li></ul>'
+    +'<p><b>Sources</b></p><ul>'+AS.rent_sources.concat(AS.zoning_sources).map(function(x){return '<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>, '+esc(x.date)+'</li>'}).join('')+'</ul>'
+    +'<p>Listing rents may not be republished publicly without permission; confirm terms before sharing this map. Status: '+esc(AS.status)+', updated '+esc(AS.updated)+'.</p>';
+    $('#meth').innerHTML=h}
+
+  /* ---------- Views ---------- */
+  function go(h){if(location.hash.replace('#','')===h)route();else location.hash=h}
+  function setChrome(v){
+    $('#home').hidden=(v!=='home'); $('#mapTop').hidden=(v==='home'); $('#panel').hidden=(v==='home');
+    if(v!=='home'){setTimeout(function(){map.resize()},0)}
+  }
+  function showHome(){
+    view='home'; setChrome('home'); selected=null; $('#home').scrollTop=0;
+  }
+  function showMap(){
+    var was=view; view='map'; setChrome('map'); selected=null;
+    $('#panel').classList.remove('detail'); $('#brandSub').textContent=C.area+' · preview';
+    if(!ready)return;
+    map.setFilter('siteSel',['==',['get','SITE_ID'],'']);
+    ['envLo','envHi'].forEach(function(l){map.setLayoutProperty(l,'visibility','none')});
+    Object.keys(markers).forEach(function(k){var e=markers[k].getElement();e.style.display='';e.firstChild.classList.remove('on')});
+    rotation(false); fitAll(was==='site'||was==='map');
+  }
+  function showSite(id){
+    var s=BY[id.toUpperCase()]; if(!s)return showMap();
+    view='site'; setChrome('site'); selected=s.id; $('#brandSub').textContent=s.id+' · 3D view';
+    renderDetail(s); $('#panel').classList.add('detail'); $('#detail').scrollTop=0;
+    if(!ready)return;
     map.setFilter('siteSel',['==',['get','SITE_ID'],s.id]);
-    Object.keys(markers).forEach(function(k){markers[k].getElement().firstChild.classList.toggle('on',k===s.id)});
-    if(fly)fitSite(s);
-    if(location.hash.toLowerCase()!=='#'+s.id.toLowerCase())history.replaceState(null,'','#'+s.id.toLowerCase());
+    ['envLo','envHi'].forEach(function(l){map.setFilter(l,['==',['get','SITE_ID'],s.id]);map.setLayoutProperty(l,'visibility','visible')});
+    Object.keys(markers).forEach(function(k){markers[k].getElement().style.display='none'});
+    rotation(true); fitSite(s,true);
   }
-  function deselect(fit){
-    selected=null; $('#panel').classList.remove('detail'); map.setFilter('siteSel',['==',['get','SITE_ID'],'']);
-    Object.keys(markers).forEach(function(k){markers[k].getElement().firstChild.classList.remove('on')});
-    history.replaceState(null,'',location.pathname+location.search); if(fit)fitAll();
+  function route(){
+    var h=location.hash.replace('#','').toLowerCase();
+    if(!h||h==='home')showHome();
+    else if(h==='map')showMap();
+    else if(BY[h.toUpperCase()])showSite(h);
+    else showHome();
   }
-  function route(){var h=location.hash.replace('#','');if(h&&BY[h.toUpperCase()])select(h,true);else if(selected&&!h)deselect(true)}
 
-  function toggle(id,ids){$(id).addEventListener('change',function(e){ids.forEach(function(l){map.setLayoutProperty(l,'visibility',e.target.checked?'visible':'none')})})}
+  function setupMap(d){
+    map.addSource('ctx',{type:'geojson',data:d[3]});map.addSource('lots',{type:'geojson',data:d[2]});map.addSource('sites',{type:'geojson',data:d[1]});
+    map.addLayer({id:'ctx',type:'fill',source:'ctx',paint:{'fill-color':css('--land')}});
+    map.addLayer({id:'ctxl',type:'line',source:'ctx',paint:{'line-color':css('--land-line'),'line-width':0.5}});
+    map.addLayer({id:'lotI',type:'fill',source:'lots',filter:['!=',['get','TIER'],'prime'],paint:{'fill-color':css('--lot-infill')}});
+    map.addLayer({id:'lotP',type:'fill',source:'lots',filter:['==',['get','TIER'],'prime'],paint:{'fill-color':css('--lot-prime')}});
+    map.addLayer({id:'site',type:'fill',source:'sites',paint:{'fill-color':css('--site'),'fill-opacity':0.92}});
+    map.addLayer({id:'siteL',type:'line',source:'sites',paint:{'line-color':css('--site-line'),'line-width':1.2}});
+    map.addLayer({id:'envHi',type:'fill-extrusion',source:'sites',filter:['==',['get','SITE_ID'],''],layout:{visibility:'none'},
+      paint:{'fill-extrusion-color':css('--site'),'fill-extrusion-height':AS.floors[1]*M_PER_FLOOR,'fill-extrusion-base':AS.floors[0]*M_PER_FLOOR,'fill-extrusion-opacity':0.35}});
+    map.addLayer({id:'envLo',type:'fill-extrusion',source:'sites',filter:['==',['get','SITE_ID'],''],layout:{visibility:'none'},
+      paint:{'fill-extrusion-color':css('--site'),'fill-extrusion-height':AS.floors[0]*M_PER_FLOOR,'fill-extrusion-base':0,'fill-extrusion-opacity':0.9}});
+    map.addLayer({id:'siteSel',type:'line',source:'sites',filter:['==',['get','SITE_ID'],''],paint:{'line-color':'#111','line-width':3}});
+    SITES.forEach(function(s,i){var el=document.createElement('div');el.innerHTML='<div class="pin" role="button" tabindex="0" aria-label="Site '+(i+1)+': '+esc(s.name)+'">'+(i+1)+'</div>';
+      el.firstChild.addEventListener('click',function(ev){ev.stopPropagation();go(s.id.toLowerCase())});
+      el.firstChild.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go(s.id.toLowerCase())}});
+      markers[s.id]=new maplibregl.Marker({element:el}).setLngLat(s.center).addTo(map)});
+    function tog(id,ids){$(id).addEventListener('change',function(e){ids.forEach(function(l){map.setLayoutProperty(l,'visibility',e.target.checked?'visible':'none')})})}
+    tog('#lyP',['lotP']);tog('#lyI',['lotI']);tog('#lyC',['ctx','ctxl']);
+    ['site','lotP','lotI'].forEach(function(l){map.on('mouseenter',l,function(){map.getCanvas().style.cursor='pointer'});map.on('mouseleave',l,function(){map.getCanvas().style.cursor=''})});
+    map.on('click','site',function(e){if(view==='map')go(e.features[0].properties.SITE_ID.toLowerCase())});
+    var pop=new maplibregl.Popup({closeButton:true,offset:6});
+    function lotClick(e){if(view!=='map')return;var p=e.features[0].properties;
+      pop.setLngLat(e.lngLat).setHTML('<b>'+esc(p.ADDRESS||'Unaddressed lot')+'</b>'+esc(p.OWNER)+'<br>'+p.ACRES+' acres · connected open land '+p.CLUSTER_ACRES+' acres').addTo(map)}
+    map.on('click','lotP',function(e){if(!map.queryRenderedFeatures(e.point,{layers:['site']}).length)lotClick(e)});
+    map.on('click','lotI',function(e){if(!map.queryRenderedFeatures(e.point,{layers:['site','lotP']}).length)lotClick(e)});
+    ready=true; route();
+  }
 
-  Promise.all(['data/sites.json','data/sites.geojson','data/lots.geojson','data/context.geojson'].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}))
+  var P=C.dataPath;
+  Promise.all(['sites.json','sites.geojson','lots.geojson','context.geojson','assumptions.json'].map(function(u){return fetch(P+u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}))
   .then(function(d){
-    SITES=d[0];SITES.forEach(function(s){BY[s.id]=s});
-    renderList();
-    function go(){
-      map.addSource('ctx',{type:'geojson',data:d[3]});map.addSource('lots',{type:'geojson',data:d[2]});map.addSource('sites',{type:'geojson',data:d[1]});
-      map.addLayer({id:'ctx',type:'fill',source:'ctx',paint:{'fill-color':css('--land')}});
-      map.addLayer({id:'ctxl',type:'line',source:'ctx',paint:{'line-color':css('--land-line'),'line-width':0.5}});
-      map.addLayer({id:'lotI',type:'fill',source:'lots',filter:['!=',['get','TIER'],'prime'],paint:{'fill-color':css('--lot-infill')}});
-      map.addLayer({id:'lotP',type:'fill',source:'lots',filter:['==',['get','TIER'],'prime'],paint:{'fill-color':css('--lot-prime')}});
-      map.addLayer({id:'site',type:'fill',source:'sites',paint:{'fill-color':css('--site'),'fill-opacity':0.92}});
-      map.addLayer({id:'siteL',type:'line',source:'sites',paint:{'line-color':css('--site-line'),'line-width':1.2}});
-      map.addLayer({id:'siteSel',type:'line',source:'sites',filter:['==',['get','SITE_ID'],''],paint:{'line-color':'#111','line-width':3}});
-      SITES.forEach(function(s,i){var el=document.createElement('div');el.innerHTML='<div class="pin" role="button" tabindex="0" aria-label="Site '+(i+1)+': '+esc(s.name)+'">'+(i+1)+'</div>';
-        el.firstChild.addEventListener('click',function(ev){ev.stopPropagation();select(s.id,true)});
-        el.firstChild.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(s.id,true)}});
-        markers[s.id]=new maplibregl.Marker({element:el}).setLngLat(s.center).addTo(map)});
-      toggle('#lyP',['lotP']);toggle('#lyI',['lotI']);toggle('#lyC',['ctx','ctxl']);
-      ['site','lotP','lotI'].forEach(function(l){map.on('mouseenter',l,function(){map.getCanvas().style.cursor='pointer'});map.on('mouseleave',l,function(){map.getCanvas().style.cursor=''})});
-      map.on('click','site',function(e){select(e.features[0].properties.SITE_ID,true)});
-      var pop=new maplibregl.Popup({closeButton:true,offset:6});
-      function lotClick(e){var p=e.features[0].properties;
-        pop.setLngLat(e.lngLat).setHTML('<b>'+esc(p.ADDRESS||'Unaddressed lot')+'</b>'+esc(p.OWNER)+'<br>'+p.ACRES+' acres · connected open land '+p.CLUSTER_ACRES+' acres').addTo(map)}
-      map.on('click','lotP',function(e){if(!map.queryRenderedFeatures(e.point,{layers:['site']}).length)lotClick(e)});
-      map.on('click','lotI',function(e){if(!map.queryRenderedFeatures(e.point,{layers:['site','lotP']}).length)lotClick(e)});
-      fitAll(); route();
-    }
-    if(map.loaded())go();else map.on('load',go);
-  }).catch(function(err){$('#list').innerHTML='<p class="meta">The map data did not load ('+esc(err.message)+'). Refresh to try again.</p>'});
+    AS=d[4];renderMeth();SITES=d[0];SITES.forEach(function(s){BY[s.id]=s});
+    $('#aboutLede').textContent=C.about;
+    renderList();renderHomeSites();drawMini(d[1],d[2]);
+    if(map.loaded())setupMap(d);else map.on('load',function(){setupMap(d)});
+  }).catch(function(err){$('#list').innerHTML='<p class="meta">The map data did not load ('+esc(err.message)+'). Refresh to try again.</p>';$('#hsites').innerHTML='<p class="meta">The map data did not load. Refresh to try again.</p>'});
 
+  renderPills(); route();
   window.addEventListener('hashchange',route);
   window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
   new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
+  $('#openMap').addEventListener('click',function(){go('map')});
+  $('#homeBtn').addEventListener('click',function(){go('home')});
+  function feat(){$('#features').scrollIntoView({behavior:'smooth'})}
+  $('#featBtn').addEventListener('click',feat);$('#featBtn2').addEventListener('click',feat);
   var lb=$('#layersBtn');lb.addEventListener('click',function(){var o=$('#layers').classList.toggle('open');lb.setAttribute('aria-expanded',o)});
-  $('#aboutBtn').addEventListener('click',function(){$('#about').classList.add('open')});
+  function openAbout(){$('#about').classList.add('open')}
+  $('#aboutBtn').addEventListener('click',openAbout);$('#aboutBtn2').addEventListener('click',openAbout);
   $('#aboutClose').addEventListener('click',function(){$('#about').classList.remove('open')});
   $('#about').addEventListener('click',function(e){if(e.target.id==='about')$('#about').classList.remove('open')});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){$('#about').classList.remove('open');$('#layers').classList.remove('open')}});
