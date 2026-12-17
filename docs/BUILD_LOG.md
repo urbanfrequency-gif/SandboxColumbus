@@ -8,3 +8,6 @@ Home page (welcome, city pills, features, key sites, mini map), 2D map with Laye
 
 ## v0.4 (Dec 17, 2026) Existing buildings in 3D
 data/buildings.geojson: 3,917 county footprints converted from EPSG:3735 to lat/long, Roof_Height (ft) converted to meters (property h), 6 buildings with no height default to 10 ft. Shown extruded in the 3D site view; "Existing buildings (outlines)" toggle in Layers on the 2D map (off by default). Base_Elev not used (all buildings extruded from the map surface).
+
+## v0.5 (Dec 17, 2026) Show every unbuilt-land piece
+Owner feedback: the map hid sites they deemed eligible because lots were pre-filtered to parking/vacant classes. data/lots.geojson now holds all 5,311 pieces from raw/developable_land_full_data_v1.geojson (no class filter), with ADDRESS, OWNER, ACRES, CLASS, CONDO, SALEDATE, SALEPRICE, LAND (county land value), CLUSTER_ACRES. Color tier is by the piece's own acres (prime 0.5+, infill 0.1-0.5, small <0.1); cluster size is not used for color because touching pieces chain into 270-acre blobs. Layers: three size toggles plus "Include condominium pieces". Gray context layer and data/context.geojson removed (redundant). Every piece is clickable.
