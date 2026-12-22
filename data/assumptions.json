@@ -1,27 +1,19 @@
 {
  "updated": "2026-12-22",
- "status": "Draft assumptions, not yet reviewed",
- "efficiency": [
-  0.8,
-  0.85
- ],
- "rent_psf_yr": [
-  23.4,
-  26.86
- ],
+ "status": "Starting estimate for early study",
+ "efficiency": 0.825,
  "rent_sources": [
   {
-   "label": "Low: Zumper, Downtown Columbus, $1.95/sf/month x 12 = $23.40",
-   "date": "June 2026",
-   "url": "https://www.zumper.com/rent-research/columbus-oh/downtown-columbus"
+   "label": "Average apartment and condo rent, ZIP 43215: $1,760 a month (Zillow Rental Manager)",
+   "date": "updated Dec 20, 2026",
+   "url": "https://www.zillow.com/rental-manager/market-trends/43215/?propertyTypes=apartment-condo"
   },
   {
-   "label": "High: Apartments.com, Downtown average $1,616/month / 722 sf x 12 = $26.86",
-   "date": "Nov 2025",
-   "url": "https://www.apartments.com/rent-market-trends/columbus-oh/"
+   "label": "Median new rental apartment, national: 1,001 sf of building per unit, rounded to 1,000 (U.S. Census Bureau)",
+   "date": "units completed in 2024",
+   "url": "https://www.census.gov/construction/chars/highlights.html"
   }
  ],
- "efficiency_source": "Creator-decided assumption (not from a report), Dec 2026",
  "zoning_sources": [
   {
    "label": "City of Columbus base zoning layer: Downtown District, height H-UNLTD",
@@ -38,5 +30,7 @@
    "date": "Section 3359.17 reviewed Dec 22, 2026",
    "url": "https://library.municode.com/oh/columbus/codes/code_of_ordinances?nodeId=TIT33ZOCO_CH3359DODI"
   }
- ]
+ ],
+ "unit_sf": 825,
+ "rent_psf_mo": 2.13
 }

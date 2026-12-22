@@ -17,3 +17,7 @@ Owner request: box available for all sites, no highlighted sites. Removed the fi
 Data fix: earlier "acres open" labels used the county's whole-parcel ACRES. lots.geojson now measures each shape. 5,311 records with identical stacked shapes combined into 2,626 pieces; touching lots are not merged (scripts/build_lots.py).
 Zoning: Downtown District (H-UNLTD) matched to a simplified City boundary: 1,979 pieces in, 124 near the edge, 523 outside (zoning not looked up).
 Open: rent sources, zoning outside the Downtown District, full read of CC 3359.
+
+## v0.7 (Dec 22, 2026) Rent per sf slider
+Replaced the failed-QA rent range with one estimate and a rent slider in $/sf per month (owner: developers think in rent per sf). Start $2.13 = $1,760 (Zillow 43215 apartments/condos, Dec 20, 2026) / 825 sf. 825 sf = 1,000 sf of building per unit (Census, new rentals 2024, median 1,001) x 82.5% efficiency (midpoint of owner's 80-85%). Efficiency cancels out of the starting estimate: about $21 per gross sf a year. Added apartment count.
+Open: Zillow reuse terms for this page not confirmed; office and retail rents.
