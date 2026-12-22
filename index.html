@@ -252,7 +252,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   var LOTS=[], BY={}, AS=null, ready=false, view='', cur=null, bounds=null;
   var box={floors:3,cover:START_COVER,side:0};
   var showCondo=true, bOutline=false, rent=0;
-  var RENT_MIN=1.25, RENT_MAX=4;
+  var RENT_MIN=15, RENT_MAX=48;
 
   var map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')||'#eef0f2'}}]},
     center:C.center,zoom:C.zoom,minZoom:11,maxZoom:20,maxPitch:70,attributionControl:false,dragRotate:false,pitchWithRotate:true});
@@ -331,7 +331,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     $('#detail').innerHTML='<button class="back" id="back">← Back to map</button><h2>'+title(p)+'</h2><p class="meta lead">'+size(p)+' of open land'+(p.UNITS>1?' · shared by '+num(p.UNITS)+' county records':'')+'</p>'
       +'<section class="tool" aria-label="Test a building size"><div class="row"><label for="fl">Floors</label><output id="flO"></output></div><input type="range" id="fl" min="'+p.MINF+'" max="'+MAX_FLOORS+'" step="1">'
       +'<div class="row"><label for="cv">Share of lot built on</label><output id="cvO"></output></div><input type="range" id="cv" min="20" max="100" step="5">'
-      +'<div class="row"><label for="rn">Apartment rent per sf</label><output id="rnO"></output></div><input type="range" id="rn" min="'+RENT_MIN+'" max="'+RENT_MAX+'" step="0.01">'
+      +'<div class="row"><label for="rn">Annual rent per sf</label><output id="rnO"></output></div><input type="range" id="rn" min="'+RENT_MIN+'" max="'+RENT_MAX+'" step="0.1">'
       +'<div class="nums"><div><span>Building size</span><b id="oSf"></b></div><div><span>Yearly rent potential</span><b id="oRent"></b></div></div><p class="sub" id="oUnits"></p>'
       +'<p class="sub"><b>'+z[0]+'</b> This box is a size test, not an approved envelope.'+(p.SF<2000?' This piece is very small and probably can\'t hold a building by itself.':'')+'</p>'
       +'<button class="btn2" id="side">Move box</button> <button class="btn2" id="near" aria-pressed="false">Hide nearby buildings</button></section>'
@@ -341,7 +341,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
       +fact('County land value',p.LAND>0?money(p.LAND)+'<span class="sub">For the whole parcel</span>':p.UNITS>1?'Varies by unit':'None listed')
       +fact('Zoning',z[1])+(pk?fact('Parking rules',pk):'')
       +fact('County land use',nice(p.CLASS||'Not listed'))
-      +fact('Starting rent','$'+AS.rent_psf_mo.toFixed(2)+' per sf per month<span class="sub">Based on the average apartment rent in ZIP 43215. New buildings often rent for more. See About for the math.</span>')
+      +fact('Starting rent','$'+AS.rent_psf_yr.toFixed(2)+' per sf per year<span class="sub">Based on the average apartment rent in ZIP 43215. New buildings often rent for more. See About for the math.</span>')
       +fact('Parcel number',esc(p.PARCELID)+(p.UNITS>1?' and others':''))+'</dl>'
       +'<p class="note">Estimates for early study. Not an appraisal. To share this site, copy the page address.</p>';
     $('#fl').value=box.floors;$('#cv').value=box.cover;$('#rn').value=rent;
@@ -355,9 +355,9 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function mm(n){return n>=1e6?'$'+(n/1e6).toFixed(1)+'M':'$'+num(n/1e3)+'K'}
   function numbers(){var sf=cur.properties.SF*box.cover/100*box.floors,net=sf*AS.efficiency,u=Math.floor(net/AS.unit_sf);
     $('#flO').textContent=box.floors+' (about '+Math.round(box.floors*FT_FLOOR)+' ft)';$('#cvO').textContent=box.cover+'%';
-    $('#oSf').textContent=num(sf)+' sf';$('#oRent').textContent=mm(net*rent*12);
-    $('#rnO').textContent='$'+rent.toFixed(2)+' a month';
-    $('#oUnits').textContent=(u?'About '+num(u)+' apartment'+(u>1?'s':'')+' averaging '+AS.unit_sf+' sf. ':'Too small for one average apartment. ')+'Rent is before vacancy and expenses.';
+    $('#oSf').textContent=num(sf)+' sf';$('#oRent').textContent=mm(net*rent);
+    $('#rnO').textContent='$'+rent.toFixed(2)+' a year';
+    $('#oUnits').textContent=(u?'About '+num(u)+' apartment'+(u>1?'s':'')+' averaging '+AS.unit_sf+' sf. ':'Too small for one average apartment. ')+'Apartment rent, before vacancy and expenses.';
     $('#side').disabled=box.cover>=100}
   var pend=false,geo=false;
   function queue(g){geo=geo||g;numbers();if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;drawBox(geo);geo=false})}
@@ -368,8 +368,8 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function renderMeth(){var p=function(x){return Math.round(x*100)+'%'};
     $('#meth').innerHTML='<ul><li><b>Building size</b> = open land x share of lot built on x floors. You set the last two.</li>'
     +'<li><b>Box height</b> uses '+FT_FLOOR+' feet per floor. The slider stops at '+MAX_FLOORS+' floors to stay realistic. That is our choice, not a code limit.</li>'
-    +'<li><b>Rent potential</b> = building size x '+(AS.efficiency*100)+'% rentable space x rent per sf x 12 months. Apartments only, before vacancy and expenses. The rentable share is the midpoint of the creator\'s 80% to 85% assumption.</li>'
-    +'<li><b>Starting rent</b> = $1,760 average apartment rent / '+AS.unit_sf+' sf = $'+AS.rent_psf_mo.toFixed(2)+' per sf per month. The '+AS.unit_sf+' sf comes from about 1,000 sf of building per new apartment nationally, times '+(AS.efficiency*100)+'% rentable. It pairs a national size with a local rent, so treat it as a starting point and set your own.</li>'
+    +'<li><b>Rent potential</b> = building size x '+(AS.efficiency*100)+'% rentable space x annual rent per sf. Apartments only, before vacancy and expenses. The rentable share is the midpoint of the creator\'s 80% to 85% assumption.</li>'
+    +'<li><b>Starting rent</b> = $1,760 average monthly apartment rent x 12 / '+AS.unit_sf+' sf = $'+AS.rent_psf_yr.toFixed(2)+' per sf per year. The '+AS.unit_sf+' sf comes from about 1,000 sf of building per new apartment nationally, times '+(AS.efficiency*100)+'% rentable. It pairs a national size with a local rent, so treat it as a starting point and set your own.</li>'
     +'<li><b>Zoning</b> is matched to a simplified copy of the City\'s Downtown District boundary. We have not read all of Chapter 3359, so a floor-area limit has not been ruled out.</li></ul>'
     +'<p><b>Zoning sources</b></p><ul>'+AS.zoning_sources.map(src).join('')+'</ul><p><b>Rent sources</b></p><ul>'+AS.rent_sources.map(src).join('')+'</ul>'}
   function src(x){return '<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>, '+esc(x.date)+'</li>'}
@@ -409,7 +409,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     ready=true;route()}
 
   Promise.all(['lots.geojson','assumptions.json','buildings.geojson'].map(function(u){return fetch(C.dataPath+u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}))
-  .then(function(d){LOTS=d[0].features;AS=d[1];rent=AS.rent_psf_mo;var b=[1e9,1e9,-1e9,-1e9];
+  .then(function(d){LOTS=d[0].features;AS=d[1];rent=AS.rent_psf_yr;var b=[1e9,1e9,-1e9,-1e9];
     LOTS.forEach(function(f){BY[f.properties.KEY]=f;var q=bbox(f.geometry);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
     bounds=[[b[0],b[1]],[b[2],b[3]]];$('#aboutLede').textContent=C.about;$('#hint').textContent='Tap any colored piece to test a building on it. '+num(LOTS.length)+' pieces of open land.';
     renderMeth();drawMini();
