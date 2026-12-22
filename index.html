@@ -333,17 +333,19 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   $('#results').addEventListener('click',function(e){var b=e.target.closest('.res');if(b)go(b.dataset.k)});
 
   /* ---------- Combining lots ---------- */
-  var picked=[], adding=false, IDX={}, NB=[], OVER={}, MAX_LOTS=60;
+  var picked=[], adding=false, IDX={}, NB=[], OVER={}, MAX_LOTS=7;
   function lots(){return picked.map(function(k){return BY[k]})}
   function near(k){return NB[IDX[k]].map(function(i){return LOTS[i].properties.KEY})}
   function overlaps(k,list){return list.some(function(q){return OVER[k+'|'+q]})}
   /* Lots still connected to the first one, in pick order. */
   function connected(list){if(!list.length)return [];var ok={},q=[list[0]],inn={};list.forEach(function(k){inn[k]=1});ok[list[0]]=1;
     while(q.length)near(q.pop()).forEach(function(k){if(inn[k]&&!ok[k]){ok[k]=1;q.push(k)}});return list.filter(function(k){return ok[k]})}
-  function options(){var o={};picked.forEach(function(k){near(k).forEach(function(n){if(picked.indexOf(n)<0&&!overlaps(n,picked))o[n]=1})});return Object.keys(o)}
+  function options(){var o={};if(picked.length>=MAX_LOTS)return [];picked.forEach(function(k){near(k).forEach(function(n){if(picked.indexOf(n)<0&&!overlaps(n,picked))o[n]=1})});return Object.keys(o)}
   function ownerId(n){return String(n||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').replace(/\bCOMPANY\b/g,'CO').replace(/\bCORPORATION\b/g,'CORP').replace(/\bINCORPORATED\b/g,'INC').replace(/\bLIMITED\b/g,'LTD').replace(/\s+/g,' ').trim()}
   function sameOwner(){var own={},add=[],all=picked.slice();lots().forEach(function(f){var o=ownerId(f.properties.OWNER);if(o)own[o]=1});
-    for(var i=0;i<all.length;i++)near(all[i]).forEach(function(n){if(all.indexOf(n)<0&&own[ownerId(BY[n].properties.OWNER)]&&!overlaps(n,all)){all.push(n);add.push(n)}});return add}
+    /* Largest neighboring lot first, up to the limit. */
+    while(all.length<MAX_LOTS){var best=null;all.forEach(function(k){near(k).forEach(function(n){if(all.indexOf(n)<0&&own[ownerId(BY[n].properties.OWNER)]&&!overlaps(n,all)&&(!best||BY[n].properties.SF>BY[best].properties.SF))best=n})});
+      if(!best)break;all.push(best);add.push(best)}return add}
   function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i})}
   function combine(){var L=lots(),P=L.map(function(f){return f.properties});if(L.length===1)return L[0];
     var sum=function(k){return P.reduce(function(t,p){return t+(p[k]||0)},0)},seen={},own=[];
@@ -361,7 +363,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function toggleLot(k){var i=picked.indexOf(k);
     if(i>=0){if(picked.length===1)return say('A site needs at least one lot.');var left=connected(picked.filter(function(x){return x!==k})),gone=picked.length-left.length;
       return setPicked(left,gone>1?'Removed '+gone+' lots. Some were only connected through the one you tapped.':'Lot removed.')}
-    if(picked.length>=MAX_LOTS)return say('That is the limit of '+MAX_LOTS+' lots.');
+    if(picked.length>=MAX_LOTS)return say('A site can have up to '+MAX_LOTS+' lots. Remove one to add another.');
     if(overlaps(k,picked))return say('That piece overlaps land already in this site.');
     if(options().indexOf(k)<0)return say('That lot is not next to this site. Pick one with a dashed outline.');
     setPicked(picked.concat(k),'Added '+(BY[k].properties.ADDRESS?String(BY[k].properties.ADDRESS):'parcel '+BY[k].properties.PARCELID)+'.')}
@@ -381,7 +383,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     var head='<h2>'+(many?'Combined site: '+picked.length+' lots':title(p))+'</h2><p class="meta lead">'+(p.ACRES>=.1?p.ACRES.toFixed(2)+' acres':num(p.SF)+' sf')+' of open land'+(many?' · starting at '+title(first):p.UNITS>1?' · shared by '+num(p.UNITS)+' county records':'')+'</p>';
     var sameBtn=same.length?'<button class="btn2" id="same">Same owner: add '+same.length+(same.length===1?' lot':' lots')+'</button> ':'';
     var list=many?'<h3 class="lh">Lots in this site</h3><ul class="lots">'+lots().map(function(f){var q=f.properties;return '<li><span><b>'+title(q)+'</b><span class="meta">'+size(q)+' · '+nice(q.OWNER||'Multiple owners')+'</span></span><button class="x" data-k="'+q.KEY+'" aria-label="Remove '+title(q)+'">Remove</button></li>'}).join('')+'</ul>':'';
-    if(adding){$('#detail').innerHTML='<div class="addbar"><b>Tap neighboring lots to add them</b><p class="meta">Dashed outlines can be added. Tap an added lot to remove it.</p>'+sameBtn+'<button class="btn2 go" id="done">Done</button><p class="sub" id="addMsg" role="status"></p></div>'+head+list;
+    if(adding){$('#detail').innerHTML='<div class="addbar"><b>Tap neighboring lots to add them</b><p class="meta">'+(picked.length>=MAX_LOTS?'You have reached the '+MAX_LOTS+'-lot limit. Tap an added lot to remove it.':'Dashed outlines can be added, up to '+MAX_LOTS+' lots. Tap an added lot to remove it.')+'</p>'+sameBtn+'<button class="btn2 go" id="done">Done</button><p class="sub" id="addMsg" role="status"></p></div>'+head+list;
       $('#done').addEventListener('click',function(){setAdding(false)});wire();return}
     $('#detail').innerHTML='<button class="back" id="back">← Back to map</button>'+head
       +'<div class="combine"><button class="btn2" id="add">Add lots</button> '+sameBtn+(many?'<button class="btn2" id="split">Back to one lot</button>':'')+'</div><p class="sub" id="addMsg" role="status"></p>'
@@ -430,7 +432,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
 
   function renderMeth(){var p=function(x){return Math.round(x*100)+'%'};
     $('#meth').innerHTML='<ul><li><b>Building size</b> = open land x share of lot built on x floors. You set the last two.</li>'
-    +'<li><b>Combined sites</b> can join lots that touch or sit within 25 feet of each other. Any gap between them, such as an alley, stays open. Existing buildings are left out.</li>'
+    +'<li><b>Combined sites</b> can join lots that touch or sit within 25 feet of each other, up to '+MAX_LOTS+' lots. Any gap between them, such as an alley, stays open. Existing buildings are left out.</li>'
     +'<li><b>Box height</b> uses '+FT_FLOOR+' feet per floor. The slider stops at '+MAX_FLOORS+' floors to stay realistic. That is our choice, not a code limit.</li>'
     +'<li><b>Rent potential</b> = building size x '+(AS.efficiency*100)+'% rentable space x annual rent per sf. Apartments only, before vacancy and expenses. The rentable share is the midpoint of the creator\'s 80% to 85% assumption.</li>'
     +'<li><b>Starting rent</b> = $1,760 average monthly apartment rent x 12 / '+AS.unit_sf+' sf = $'+AS.rent_psf_yr.toFixed(2)+' per sf per year. The '+AS.unit_sf+' sf comes from about 1,000 sf of building per new apartment nationally, times '+(AS.efficiency*100)+'% rentable. It pairs a national size with a local rent, so treat it as a starting point and set your own.</li>'

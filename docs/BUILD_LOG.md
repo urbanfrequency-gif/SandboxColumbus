@@ -28,3 +28,6 @@ Rent slider switched to annual $/sf at owner request: starts at $25.60, range $1
 ## v0.8 (Dec 22, 2026) Combine lots
 Add lots mode: tap neighbors (touching or within 25 ft) to test them as one site; Same owner button; combined owners, land value and lot list; link per combined site (#p-AAA--BBB). Map data stays unmerged. data/neighbors.json comes from scripts/build_neighbors.py: rerun it after build_lots.py whenever the map data changes. 46 overlapping pairs are blocked. Gaps/alleys and existing buildings stay out of the box.
 Check: State Auto E Broad to E Long = 10 lots, 7.64 ac, $11,166,700 land value.
+
+### v0.8.1
+Limit of 7 lots per combined site (owner request; MAX_LOTS in index.html). Same owner adds the largest neighboring lots first. State Auto now caps at 7 lots, 7.53 of 7.64 ac.
