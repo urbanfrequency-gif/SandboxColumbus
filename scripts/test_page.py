@@ -1,0 +1,32 @@
+"""Phone and desktop check of index.html. Run from the repo root before every publish.
+Needs: pip install playwright (plus a Chrome/Chromium), and npm install maplibre-gl@4.7.1 in some folder.
+Usage: python3 scripts/test_page.py <folder holding node_modules> <output folder> [lot-key]
+The page is copied to a temp folder with the map library swapped for the local copy, so it works offline."""
+import re,shutil,subprocess,sys,tempfile,time,os
+from playwright.sync_api import sync_playwright
+nm,out=sys.argv[1],sys.argv[2]; key=sys.argv[3] if len(sys.argv)>3 else 'p-010-033868'
+os.makedirs(out,exist_ok=True); R=tempfile.mkdtemp(); shutil.copytree('data',R+'/data')
+for f in ('maplibre-gl.js','maplibre-gl.css'): shutil.copy(f'{nm}/node_modules/maplibre-gl/dist/{f}',R)
+s=open('index.html').read()
+s=re.sub(r'https://cdnjs[^"]*maplibre-gl\.css','maplibre-gl.css',s); s=re.sub(r'https://cdnjs[^"]*maplibre-gl\.min\.js','maplibre-gl.js',s)
+open(R+'/index.html','w').write('\n'.join(l for l in s.split('\n') if 'fonts.g' not in l))
+srv=subprocess.Popen([sys.executable,'-m','http.server','8779','-d',R],stdout=-3,stderr=-3); time.sleep(1); bad=[]
+def check(n,ok):
+    print('PASS' if ok else 'FAIL',n); ok or bad.append(n)
+try:
+  with sync_playwright() as p:
+    exe=next((e for e in ('/usr/bin/google-chrome','/usr/bin/chromium') if os.path.exists(e)),None)
+    b=p.chromium.launch(executable_path=exe,args=['--no-sandbox','--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
+    def page(n,w,h,hs):
+        g=b.new_page(viewport={'width':w,'height':h}); g.errs=[]; g.on('pageerror',lambda e:g.errs.append(str(e)))
+        g.goto('http://localhost:8779/index.html'+hs); g.wait_for_timeout(4500); g.screenshot(path=f'{out}/{n}.png'); check(n+' loads without errors',not g.errs); return g
+    page('home',390,844,'')
+    g=page('map',390,844,'#map'); check('search box shows',g.is_visible('#q'))
+    g=page('site',390,844,'#'+key); n=lambda i:float(re.sub(r'[^\d.]','',g.inner_text(i)))
+    a=n('#oSf'); f=int(g.input_value('#fl')); new=min(20,f*2)
+    g.eval_on_selector('#fl','(e,v)=>{e.value=v;e.dispatchEvent(new Event("input"))}',new); check('building size follows floors',abs(n('#oSf')/a-new/f)<.001)
+    r=n('#oRent'); g.eval_on_selector('#rn','e=>{e.value=40;e.dispatchEvent(new Event("input"))}'); check('rent follows slider',n('#oRent')!=r)
+    g.click('#add'); g.wait_for_timeout(1200); check('add-lots mode opens',g.is_visible('#done')); g.click('#done'); g.wait_for_timeout(800)
+    page('desktop',1200,760,'#'+key); b.close()
+finally: srv.kill(); shutil.rmtree(R)
+print('screenshots in',out); sys.exit(bool(bad))

@@ -1,0 +1,34 @@
+# Adding a city
+
+The page is one file, `index.html`. Each city needs a data folder and a `CITIES` entry, plus the page changes listed below. The current page only runs one city: `CITY` is fixed to `columbus` and the city buttons do nothing yet.
+
+## Four files per city
+| File | What it holds |
+|---|---|
+| `lots.geojson` | One feature per open piece. KEY, PARCELID, ADDRESS, OWNER, SF, ACRES, PARCEL_ACRES, CLASS, CONDO, UNITS, SALEDATE, SALEPRICE, LAND, TIER (prime 0.5+ ac, infill 0.1+, small), DD, PZ, MINF |
+| `buildings.geojson` | Footprints with `h` = roof height in meters |
+| `neighbors.json` | `nb`: indexes of pieces touching or within 25 ft. `over`: overlapping pairs that can't be combined |
+| `assumptions.json` | efficiency, unit_sf, rent_psf_yr, rent_sources, zoning_sources |
+
+All coordinates are lat/long (EPSG:4326). Measure area and distance in the local State Plane system in feet, never in degrees.
+
+## Order of work
+1. Pick a small pilot area. Export parcels and footprints for it.
+2. Write a city version of `scripts/build_lots.py`, then run `scripts/build_neighbors.py` on the result (its projection and paths are set for Columbus).
+3. Do the page changes below.
+4. Run `scripts/test_page.py`, look at the screenshots, update the private preview, then go public only when the owner says so.
+
+## Page changes needed before a second city works
+- Make `CITY` switchable and wire the city buttons. Reset search, selection and map bounds on switch.
+- Add the city to links, for example `#nyc-p-...`. Keep old Columbus links (`#p-...`) working.
+- Move `zoning()` text, minimum floors, parking zone text, rent wording ($1,760, ZIP 43215), sources and the About text into per-city settings. They are Columbus-only today.
+- Replace fixed "Columbus" wording on the home page and `drawMini()`'s fixed map window.
+- `FT_FLOOR`, `MAX_FLOORS` (20), `START_COVER` (70%) and `MAX_LOTS` (7) are global. Decide which should vary by city.
+
+## Lessons from Columbus
+- The county's ACRES field is the whole parcel, not the open part. Measure the shapes.
+- Don't filter by land class unless the owner asks. It hid eligible sites.
+- Stacked condo records share one shape. Collapse identical shapes, but never merge neighboring lots in the data.
+- Check overlaps before combining, or land gets counted twice.
+- Efficiency cancels out when unit size is derived from it. Don't present that as a low-high range.
+- Say plainly when zoning is unverified. Never label an assumed height as a zoning limit.

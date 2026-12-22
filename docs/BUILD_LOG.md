@@ -31,3 +31,6 @@ Check: State Auto E Broad to E Long = 10 lots, 7.64 ac, $11,166,700 land value.
 
 ### v0.8.1
 Limit of 7 lots per combined site (owner request; MAX_LOTS in index.html). Same owner adds the largest neighboring lots first. State Auto now caps at 7 lots, 7.53 of 7.64 ac.
+
+### Docs, Dec 22, 2026
+Added docs/ADD_A_CITY.md and scripts/test_page.py; updated docs/AGENTS.md. No change to the page.
