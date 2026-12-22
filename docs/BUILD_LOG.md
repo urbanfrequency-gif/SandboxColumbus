@@ -11,3 +11,9 @@ data/buildings.geojson: 3,917 county footprints converted from EPSG:3735 to lat/
 
 ## v0.5 (Dec 17, 2026) Show every unbuilt-land piece
 Owner feedback: the map hid sites they deemed eligible because lots were pre-filtered to parking/vacant classes. data/lots.geojson now holds all 5,311 pieces from raw/developable_land_full_data_v1.geojson (no class filter), with ADDRESS, OWNER, ACRES, CLASS, CONDO, SALEDATE, SALEPRICE, LAND (county land value), CLUSTER_ACRES. Color tier is by the piece's own acres (prime 0.5+, infill 0.1-0.5, small <0.1); cluster size is not used for color because touching pieces chain into 270-acre blobs. Layers: three size toggles plus "Include condominium pieces". Gray context layer and data/context.geojson removed (redundant). Every piece is clickable.
+
+## v0.6 (Dec 22, 2026) Size-test box on every site
+Owner request: box available for all sites, no highlighted sites. Removed the five launch sites (pins, cards, #dd-xx links); their data moved to docs/archive. Every piece opens a 3D view with floors (guideline minimum to 20) and lot-coverage sliders; size and draft rent update live. Search by street, owner or parcel.
+Data fix: earlier "acres open" labels used the county's whole-parcel ACRES. lots.geojson now measures each shape. 5,311 records with identical stacked shapes combined into 2,626 pieces; touching lots are not merged (scripts/build_lots.py).
+Zoning: Downtown District (H-UNLTD) matched to a simplified City boundary: 1,979 pieces in, 124 near the edge, 523 outside (zoning not looked up).
+Open: rent sources, zoning outside the Downtown District, full read of CC 3359.
