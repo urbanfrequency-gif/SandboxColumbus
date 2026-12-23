@@ -51,6 +51,10 @@ for ks in owners.values():
         lost=g.area-sum(a.area for a in q); cut_sf+=lost
         if not q: gone.append((p['SITEADDRESS'],round(g.area))); del groups[k]; continue
         if lost>50: trimmed+=1; groups[k][0]=(p,transform(back,MultiPolygon(q)))
+# whole lots that are never 10 ft wide can't hold a building; the 25 ft neighbor rule still joins the lots beside them
+STRIP=10; strips=[k for k in groups if transform(T,groups[k][0][1]).buffer(0).buffer(-STRIP/2).is_empty]
+print('strip lots removed',len(strips),[(groups[k][0][0]['SITEADDRESS'],round(transform(T,groups[k][0][1]).area)) for k in strips])
+for k in strips: del groups[k]
 print('slivers: trimmed',trimmed,'pieces, removed',len(gone),'pieces,',round(cut_sf/43560,2),'acres',gone)
 def r(c): return [round(c[0],6),round(c[1],6)] if isinstance(c[0],(int,float)) else [r(x) for x in c]
 s=lambda v:(v or '').strip() if isinstance(v,str) or v is None else str(v)

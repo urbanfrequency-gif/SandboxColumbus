@@ -43,3 +43,6 @@ Owner confirmed all v0.9 removals. scripts/build_lots.py now trims leftover stri
 
 ## v0.11 (Dec 23, 2026) Clean building sites
 Owner request: drop the half of a lot that has a building cut out, and fill in very small cutouts. scripts/clean_shapes.py does both (SMALL = 1,000 sf and at most 10% of the lot), then the sliver trim runs. Shapes are straight cuts parallel to the lot's longest side, keeping the largest clear part. The raw file is unchanged.
+
+### v0.11.1
+Removed whole lots narrower than 10 ft (STRIP in build_lots.py), starting with the 5 ft strip at 250 E Town St the owner spotted.
