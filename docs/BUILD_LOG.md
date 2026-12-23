@@ -37,3 +37,6 @@ Added docs/ADD_A_CITY.md and scripts/test_page.py; updated docs/AGENTS.md. No ch
 
 ## v0.9 (Dec 23, 2026) Owner's curated site map
 Replaced the lot data with the owner's curated map (raw/developable_land_curated_2026-12-22.geojson): 1,049 records, 1,041 pieces, 324 acres (was 2,626 pieces). Nothing added or reshaped; every remaining lot kept its link. Links to removed lots open the map instead. Removed the condo layer switch (one condo piece left). Zoning match: 769 in the Downtown District, 70 near the edge, 202 outside. 79 parking or vacant lots left the map; owner to confirm.
+
+## v0.10 (Dec 23, 2026) Sliver cleanup
+Owner confirmed all v0.9 removals. scripts/build_lots.py now trims leftover strips under 20 ft wide and scraps under 500 sf where a building was cut out of the parcel. Lots with no building cut out, and strips beside open land with the same owner, are untouched. Settings: MIN_WIDTH, MIN_PART. The raw file is unchanged, so this can be undone.
