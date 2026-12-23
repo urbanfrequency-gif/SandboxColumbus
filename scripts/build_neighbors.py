@@ -22,4 +22,3 @@ json.dump({'nb':nb,'over':[[i,j] for i,j,a in over]},open('data/neighbors.json',
 L=[len(x) for x in nb]
 print('pieces',len(F),'with neighbors',sum(l>0 for l in L),'avg',round(sum(L)/len(L),1),'max',max(L))
 print('overlapping pairs',len(over),[(F[i]['properties']['ADDRESS'],F[j]['properties']['ADDRESS'],round(a)) for i,j,a in sorted(over,key=lambda x:-x[2])[:6]])
-print([(f['properties']['ADDRESS'],f['properties']['OWNER'],f['properties']['KEY']) for f in F if 'STATE AUTO' in f['properties']['OWNER']][:14])

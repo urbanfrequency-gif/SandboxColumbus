@@ -173,7 +173,6 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   <label><span class="sw" style="background:var(--lot-prime)"></span><input type="checkbox" checked id="lyP"> Open land, 0.5+ acre</label>
   <label><span class="sw" style="background:var(--lot-infill)"></span><input type="checkbox" checked id="lyI"> Open land, 0.1 to 0.5 acre</label>
   <label><span class="sw" style="background:var(--lot-small)"></span><input type="checkbox" checked id="lyS"> Open land, under 0.1 acre</label>
-  <label><span class="sw" style="background:none;border-color:var(--muted)"></span><input type="checkbox" checked id="lyK"> Include condominium pieces</label>
   <label><span class="sw" style="background:none;border-color:var(--muted)"></span><input type="checkbox" id="lyB"> Existing buildings (outlines)</label>
   <label class="off"><span class="sw" style="background:none"></span><input type="checkbox" disabled> Neighborhood overlay<span class="sub2">coming</span></label>
   <p class="legend-note">Colors show the size of each open piece. Streets and buildings appear as gaps.</p>
@@ -211,7 +210,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     <section id="features">
       <h2 class="sec">Features</h2>
       <div class="feats">
-        <div class="feat"><span class="tag">Live</span><h3>Find open land</h3><p>A top-down map of every piece of open land downtown, colored by size. Search by street, owner or parcel number.</p></div>
+        <div class="feat"><span class="tag">Live</span><h3>Find open land</h3><p>A top-down map of open land picked for its redevelopment potential, colored by size. Search by street, owner or parcel number.</p></div>
         <div class="feat"><span class="tag">Live</span><h3>Test a building</h3><p>Pick any site and drag the height and lot coverage. Combine neighboring lots and set your own rent per sf. The 3D box, building size and yearly rent update together.</p></div>
         <div class="feat"><span class="tag">Live</span><h3>See what's around it</h3><p>Existing buildings stand around your box at their recorded heights.</p></div>
         <div class="feat"><span class="tag soon">Coming</span><h3>Neighborhood layers</h3><p>Population, amenities and key places over the map.</p></div>
@@ -230,8 +229,8 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     <p class="soon">Your name, role and a link go here.</p>
     <h3>What the map shows</h3>
     <ul>
-      <li><b>Open land</b> is each parcel minus the buildings on it. Sizes are measured from the shapes. Not every piece is buildable: some are garages, condo grounds, parks or slivers.</li>
-      <li><b>Condo units that share the same ground</b> appear as one piece. Neighboring lots stay separate unless you combine them yourself with Add lots.</li>
+      <li><b>Open land</b> is each parcel minus the buildings on it. Sizes are measured from the shapes. The sites were picked by hand from county records. Some are garages or small leftover strips, so not every piece can be built on by itself.</li>
+      <li>Neighboring lots stay separate unless you combine them yourself with Add lots.</li>
       <li><b>Owners, sales and land values</b> come from Franklin County Auditor records, December 2026.</li>
     </ul>
     <h3>How the numbers work</h3>
@@ -256,14 +255,14 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   var CITIES={
     columbus:{name:'Columbus',active:true,dataPath:'data/',center:[-83.0025,39.9635],zoom:13.6,area:'Downtown Columbus',
       source:'Franklin County Auditor, City of Columbus',
-      about:'Sandbox Columbus maps every piece of open land in and around downtown Columbus and lets you test how much building could fit on it.'},
+      about:'Sandbox Columbus maps open land with redevelopment potential in and around downtown Columbus and lets you test how much building could fit on it.'},
     newyork:{name:'New York',active:false}
   };
   var CITY='columbus', C=CITIES[CITY];
   var FT_FLOOR=11.5, MAX_FLOORS=20, START_COVER=70;
   var LOTS=[], BY={}, AS=null, ready=false, view='', cur=null, bounds=null;
   var box={floors:3,cover:START_COVER,side:0};
-  var showCondo=true, bOutline=false, rent=0;
+  var bOutline=false, rent=0;
   var RENT_MIN=15, RENT_MAX=48;
 
   var map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')||'#eef0f2'}}]},
@@ -309,7 +308,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['bldgO','line-color','--muted'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site'],['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
       .forEach(function(x){map.setPaintProperty(x[0],x[1],css(x[2]))})}
   function refilter(){[['lotP','prime'],['lotI','infill'],['lotS','small']].forEach(function(x){
-    var f=['all',['==',['get','TIER'],x[1]]];if(!showCondo)f.push(['!',['get','CONDO']]);map.setFilter(x[0],f)})}
+    var f=['all',['==',['get','TIER'],x[1]]];map.setFilter(x[0],f)})}
 
   /* ---------- Home ---------- */
   $('#cityPills').innerHTML=Object.keys(CITIES).map(function(k){var c=CITIES[k];
@@ -474,7 +473,6 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
       if(view==='site'&&map.queryRenderedFeatures(p,{layers:['bldg3d','box']}).length)return;
       if(h.length)go(h[0].properties.KEY)});
     [['#lyP','lotP'],['#lyI','lotI'],['#lyS','lotS']].forEach(function(x){$(x[0]).addEventListener('change',function(e){vis(x[1],e.target.checked)})});
-    $('#lyK').addEventListener('change',function(e){showCondo=e.target.checked;refilter()});
     $('#lyB').addEventListener('change',function(e){bOutline=e.target.checked;vis('bldgO',bOutline&&view==='map')});
     ready=true;route()}
 

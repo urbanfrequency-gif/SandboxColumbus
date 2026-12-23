@@ -27,7 +27,7 @@ All coordinates are lat/long (EPSG:4326). Measure area and distance in the local
 
 ## Lessons from Columbus
 - The county's ACRES field is the whole parcel, not the open part. Measure the shapes.
-- Don't filter by land class unless the owner asks. It hid eligible sites.
+- Don't filter by land class unless the owner asks. The current Columbus sites were curated by the owner in QGIS.
 - Stacked condo records share one shape. Collapse identical shapes, but never merge neighboring lots in the data.
 - Check overlaps before combining, or land gets counted twice.
 - Efficiency cancels out when unit size is derived from it. Don't present that as a low-high range.
