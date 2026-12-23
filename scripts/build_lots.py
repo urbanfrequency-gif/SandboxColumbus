@@ -1,9 +1,10 @@
 """Builds data/lots.geojson from the raw county export.
 True open area is measured from each shape (EPSG:3735, feet). The county ACRES field is the whole parcel, not the open part.
 Records with the exact same shape (stacked condo units) become one map piece with a UNITS count. Touching lots are never merged.
+Lots with buildings cut out are first simplified by scripts/clean_shapes.py (small cutouts filled, building side cut off).
 Slivers: where a building was cut out of a parcel, strips narrower than MIN_WIDTH and scraps under MIN_PART sf are trimmed.
 Strips next to open land with the same owner are kept, and lots with no building cut out are left alone."""
-import json,re,sys,collections,warnings
+import os,json,re,sys,collections,warnings
 warnings.filterwarnings('ignore')
 from pyproj import Transformer
 from shapely.geometry import shape,mapping,Polygon,MultiPolygon
@@ -22,12 +23,22 @@ MIN_WIDTH,MIN_PART=20,500
 back=Transformer.from_crs(3735,4326,always_xy=True).transform
 B=[shape(f['geometry']).buffer(0) for f in json.load(open('raw/building_footprints_v1.geojson'))['features'] if f['geometry']]
 bt=STRtree(B)
-def was_cut(p,g):
-    # Shape_Area is the parcel before buildings were removed
-    if (p.get('Shape_Area') or 0)<=1.02*g.area: return False
-    n=g.buffer(1); return sum(B[j].boundary.intersection(n).length for j in bt.query(n))>10
 def owner_id(n): return re.sub(r'\bCOMPANY\b','CO',re.sub(r'[^A-Z0-9 ]','',(n or '').upper()))
 geo={k:transform(T,v[0][1]).buffer(0) for k,v in groups.items()}
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from clean_shapes import clean,polys
+cutset=set(); filled=halved=0; before=after=0; raw_geo=dict(geo); gk=list(geo); gt=STRtree([geo[k] for k in gk])
+for k,g in raw_geo.items():
+    p=groups[k][0][0]
+    if (p.get('Shape_Area') or 0)<=1.02*g.area and not any(q.interiors for q in polys(g)): continue
+    z=g.buffer(1); n,fi,dr,big=clean(g,[B[j] for j in bt.query(z) if B[j].intersects(z)])
+    if fi>5:  # a fill must never cover another lot
+        other=[raw_geo[gk[j]] for j in gt.query(n) if gk[j]!=k]
+        n=n.difference(unary_union(other).difference(g)) if other else n
+        filled+=1
+    halved+=big>0; before+=g.area; after+=n.area; cutset.add(k)
+    geo[k]=n; groups[k][0]=(p,transform(back,n))
+print('cutouts: filled',filled,'halved',halved,'open acres',round(before/43560,1),'->',round(after/43560,1))
 owners=collections.defaultdict(list)
 for k,v in groups.items(): owners[owner_id(v[0][0]['OWNERNME1']) or k].append(k)
 h=MIN_WIDTH/2; gone=[]; trimmed=0; cut_sf=0
@@ -35,7 +46,7 @@ for ks in owners.values():
     wide=unary_union([geo[k].buffer(.5) for k in ks]).buffer(-h-.5,join_style=2).buffer(h+1,join_style=2)
     for k in ks:
         g=geo[k]; p=groups[k][0][0]
-        if not was_cut(p,g): continue
+        if k not in cutset: continue
         n=g.intersection(wide); q=[a for a in getattr(n,'geoms',[n]) if a.geom_type=='Polygon' and a.area>=MIN_PART]
         lost=g.area-sum(a.area for a in q); cut_sf+=lost
         if not q: gone.append((p['SITEADDRESS'],round(g.area))); del groups[k]; continue

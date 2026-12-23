@@ -40,3 +40,6 @@ Replaced the lot data with the owner's curated map (raw/developable_land_curated
 
 ## v0.10 (Dec 23, 2026) Sliver cleanup
 Owner confirmed all v0.9 removals. scripts/build_lots.py now trims leftover strips under 20 ft wide and scraps under 500 sf where a building was cut out of the parcel. Lots with no building cut out, and strips beside open land with the same owner, are untouched. Settings: MIN_WIDTH, MIN_PART. The raw file is unchanged, so this can be undone.
+
+## v0.11 (Dec 23, 2026) Clean building sites
+Owner request: drop the half of a lot that has a building cut out, and fill in very small cutouts. scripts/clean_shapes.py does both (SMALL = 1,000 sf and at most 10% of the lot), then the sliver trim runs. Shapes are straight cuts parallel to the lot's longest side, keeping the largest clear part. The raw file is unchanged.
