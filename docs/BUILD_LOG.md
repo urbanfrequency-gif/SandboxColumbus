@@ -46,3 +46,6 @@ Owner request: drop the half of a lot that has a building cut out, and fill in v
 
 ### v0.11.1
 Removed whole lots narrower than 10 ft (STRIP in build_lots.py), starting with the 5 ft strip at 250 E Town St the owner spotted.
+
+### v0.11.2
+Owner rule: a small lot (under 1,500 sf, LONE in build_lots.py) with no other site within 25 ft is removed. Only 500 N Fifth St qualified.

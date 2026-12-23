@@ -55,6 +55,11 @@ for ks in owners.values():
 STRIP=10; strips=[k for k in groups if transform(T,groups[k][0][1]).buffer(0).buffer(-STRIP/2).is_empty]
 print('strip lots removed',len(strips),[(groups[k][0][0]['SITEADDRESS'],round(transform(T,groups[k][0][1]).area)) for k in strips])
 for k in strips: del groups[k]
+# small lots with no other site within 25 ft can't be combined with anything, so they go
+LONE=1500; gk=list(groups); gg=[transform(T,groups[k][0][1]).buffer(0) for k in gk]; gt=STRtree(gg)
+lone=[k for i,k in enumerate(gk) if gg[i].area<LONE and not any(j!=i and gg[i].distance(gg[j])<=25 for j in gt.query(gg[i].buffer(25)))]
+print('lone small lots removed',[groups[k][0][0]['SITEADDRESS'] for k in lone])
+for k in lone: del groups[k]
 print('slivers: trimmed',trimmed,'pieces, removed',len(gone),'pieces,',round(cut_sf/43560,2),'acres',gone)
 def r(c): return [round(c[0],6),round(c[1],6)] if isinstance(c[0],(int,float)) else [r(x) for x in c]
 s=lambda v:(v or '').strip() if isinstance(v,str) or v is None else str(v)
