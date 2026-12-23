@@ -229,7 +229,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     <p class="soon">Your name, role and a link go here.</p>
     <h3>What the map shows</h3>
     <ul>
-      <li><b>Open land</b> is the part of each parcel that is clear of larger buildings. Sizes are measured from the shapes. Where a building takes up part of a lot, only the clear side is shown, cut with a straight line. Small structures, up to about 1,000 sf, are treated as removable and counted as open land. The sites were picked by hand from county records. Some are garages or small leftover strips, so not every piece can be built on by itself.</li>
+      <li><b>Open land</b> is the part of each parcel that is clear of larger buildings. Sizes are measured from the shapes. Where a building takes up part of a lot, only the clear side is shown, cut with a straight line. Small structures, up to about 1,000 sf, are treated as removable and counted as open land. A few lots are shown whole by choice, as if their building were torn down. Their cards say so. The sites were picked by hand from county records. Some are garages or small leftover strips, so not every piece can be built on by itself.</li>
       <li>Neighboring lots stay separate unless you combine them yourself with Add lots.</li>
       <li><b>Owners, sales and land values</b> come from Franklin County Auditor records, December 2026.</li>
     </ul>
@@ -366,12 +366,13 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     if(overlaps(k,picked))return say('That piece overlaps land already in this site.');
     if(options().indexOf(k)<0)return say('That lot is not next to this site. Pick one with a dashed outline.');
     setPicked(picked.concat(k),'Added '+(BY[k].properties.ADDRESS?String(BY[k].properties.ADDRESS):'parcel '+BY[k].properties.PARCELID)+'.')}
-  function paintSite(){map.setFilter('sel',['in',['get','KEY'],['literal',picked]]);map.setFilter('pick',['in',['get','KEY'],['literal',picked]]);map.setFilter('nb',['in',['get','KEY'],['literal',adding?options():[]]]);drawBox(true)}
+  function paintSite(){map.setFilter('sel',['in',['get','KEY'],['literal',picked]]);map.setFilter('pick',['in',['get','KEY'],['literal',picked]]);map.setFilter('bldg3d',['!',['any'].concat(picked.map(function(k){return ['in',k+'|',['coalesce',['get','on'],'']]}))]);map.setFilter('nb',['in',['get','KEY'],['literal',adding?options():[]]]);drawBox(true)}
   function setAdding(on){adding=on;$('#panel').classList.toggle('adding',on);renderDetail();vis('bldg3d',!on);vis('bldgO',on);vis('box',!on);vis('pick',on);paintSite();
     if(on){$('#detail').scrollTop=0;rotation(false);fitLot(cur,true)}else{rotation(true);fitLot(cur)}}
 
   /* ---------- Site view ---------- */
   function fact(k,v){return '<dt>'+k+'</dt><dd>'+v+'</dd>'}
+  function cleared(){return lots().some(function(f){return f.properties.FILL})?'<span class="sub">Includes land under an existing building, as if it were torn down</span>':''}
   function zoning(p){
     if(p.DD==='in')return ['No height limit listed. Downtown Commission review required.','<b>Downtown District</b><span class="sub">The City lists height as unlimited. Its guidelines ask for at least '+p.MINF+' stories here, judged by the site\'s address. Most housing, office, retail and institutional uses are allowed.</span>'];
     if(p.DD==='edge')return ['Near the edge of the Downtown District. Check this site\'s zoning first.','<b>Check with the City</b><span class="sub">This land is within about 150 feet of the Downtown District line, too close to call from our simplified boundary.</span>'];
@@ -393,10 +394,10 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
       +'<p class="sub"><b>'+z[0]+'</b> This box is a size test, not an approved envelope.'+(p.SF<2000?' This piece is very small and probably can\'t hold a building by itself.':'')+'</p>'
       +'<button class="btn2" id="side">Move box</button> <button class="btn2" id="near" aria-pressed="false">Hide nearby buildings</button></section>'
       +list+'<dl class="facts">'+(many?fact(p.OWNERS.length===1?'Owner':'Owners ('+p.OWNERS.length+')',p.OWNERS.map(function(o){return o?nice(o):'Multiple condo owners'}).join('<br>'))
-        +fact('Open land',num(p.SF)+' sf')
+        +fact('Open land',num(p.SF)+' sf'+cleared())
         +fact('County land value',p.LAND>0?money(p.LAND)+'<span class="sub">Total for the whole parcels'+(p.NOLAND?'. '+p.NOLAND+' of '+p.N+' lots have no single value listed':'')+'</span>':'None listed')
       :fact('Owner',p.OWNER?nice(p.OWNER):'Multiple owners')
-      +fact('Open land',num(p.SF)+' sf'+(p.UNITS===1&&p.PARCEL_ACRES?'<span class="sub">Whole parcel: '+p.PARCEL_ACRES.toFixed(2)+' acres per the county</span>':''))
+      +fact('Open land',num(p.SF)+' sf'+cleared()+(p.UNITS===1&&p.PARCEL_ACRES?'<span class="sub">Whole parcel: '+p.PARCEL_ACRES.toFixed(2)+' acres per the county</span>':''))
       +fact('Last recorded sale',p.SALEPRICE>0?money(p.SALEPRICE)+(yr?' ('+esc(yr)+')':'')+'<span class="sub">May be old, or include other property</span>':p.UNITS>1?'Varies by unit':'No price on record')
       +fact('County land value',p.LAND>0?money(p.LAND)+'<span class="sub">For the whole parcel</span>':p.UNITS>1?'Varies by unit':'None listed'))
       +fact('Zoning',z[1])+(pk?fact('Parking rules',pk):'')

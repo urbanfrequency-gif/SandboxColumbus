@@ -49,3 +49,6 @@ Removed whole lots narrower than 10 ft (STRIP in build_lots.py), starting with t
 
 ### v0.11.2
 Owner rule: a small lot (under 1,500 sf, LONE in build_lots.py) with no other site within 25 ft is removed. Only 500 N Fifth St qualified.
+
+## v0.12 (Dec 23, 2026) Filled lots at Hanover and Nationwide
+data/fill_lots.json lists parcels shown at full outline as if their building were removed: 425, 363 and 353 Nationwide, 262-280 Hanover. Add parcel numbers there to fill more. Buildings standing on the lot being tested are hidden in 3D (`on` in buildings.geojson).

@@ -28,8 +28,13 @@ geo={k:transform(T,v[0][1]).buffer(0) for k,v in groups.items()}
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from clean_shapes import clean,polys
 cutset=set(); filled=halved=0; before=after=0; raw_geo=dict(geo); gk=list(geo); gt=STRtree([geo[k] for k in gk])
+FILL=set(json.load(open('data/fill_lots.json'))['parcels']); whole=unary_union(list(raw_geo.values()))
 for k,g in raw_geo.items():
     p=groups[k][0][0]
+    if p['PARCELID'] in FILL:
+        n=unary_union([g,g.convex_hull.difference(whole)]).buffer(.1,join_style=2).buffer(-.1,join_style=2)
+        assert abs(n.area/p['Shape_Area']-1)<.02,('full outline does not match parcel size',p['SITEADDRESS'],n.area,p['Shape_Area'])
+        geo[k]=n; p['_FILL']=1; groups[k][0]=(p,transform(back,n)); continue
     if (p.get('Shape_Area') or 0)<=1.02*g.area and not any(q.interiors for q in polys(g)): continue
     z=g.buffer(1); n,fi,dr,big=clean(g,[B[j] for j in bt.query(z) if B[j].intersects(z)])
     if fi>5:  # a fill must never cover another lot
@@ -83,7 +88,7 @@ for rows in groups.values():
     out.append({'type':'Feature','properties':{'KEY':'p-'+key,'PARCELID':s(p['PARCELID']),'ADDRESS':addr,'OWNER':own,'SF':round(sf),
       'ACRES':round(a,3),'PARCEL_ACRES':round(p['ACRES'] or 0,2),'CLASS':cls,'CONDO':'CONDO' in cls.upper(),'UNITS':n,
       'SALEDATE':s(p['SALEDATE'])[:10],'SALEPRICE':(p['SALEPRICE'] or 0) if n==1 else 0,'LAND':(p['LNDVALUEBASE'] or 0) if n==1 else 0,
-      'TIER':'prime' if a>=.5 else 'infill' if a>=.1 else 'small','DD':zone,'PZ':pz,'MINF':(5 if five else 3) if zone=='in' else 1},
+      'FILL':bool(p.get('_FILL')),'TIER':'prime' if a>=.5 else 'infill' if a>=.1 else 'small','DD':zone,'PZ':pz,'MINF':(5 if five else 3) if zone=='in' else 1},
       'geometry':{'type':m['type'],'coordinates':r(m['coordinates'])}})
 json.dump({'type':'FeatureCollection','features':out},open('data/lots.geojson','w'),separators=(',',':'))
 P=[f['properties'] for f in out]
@@ -92,3 +97,11 @@ for k in ('TIER','DD','PZ','MINF'): print(k,dict(collections.Counter(p[k] for p 
 print('sale dates',[p['SALEDATE'] for p in P[:5]],'acres total',round(sum(p['ACRES'] for p in P)))
 for a in ('010-033868','010-028069','010-025267','010-039926'):
     print([ (p['ADDRESS'],p['ACRES'],p['PARCEL_ACRES'],p['DD'],p['PZ'],p['MINF']) for p in P if p['PARCELID'].startswith(a)])
+
+# tag each 3D building with the lots it stands on, so the page can hide it while that lot is being tested
+b=json.load(open('data/buildings.geojson')); ls=[transform(T,shape(f['geometry'])).buffer(0) for f in out]; lt=STRtree(ls); tagged=0
+for f in b['features']:
+    g=transform(T,shape(f['geometry'])).buffer(0); on=[out[j]['properties']['KEY'] for j in lt.query(g) if g.intersection(ls[j]).area>.1*g.area]
+    f['properties'].pop('on',None)
+    if on: f['properties']['on']='|'.join(on)+'|'; tagged+=1
+json.dump(b,open('data/buildings.geojson','w'),separators=(',',':')); print('buildings standing on a lot',tagged)
