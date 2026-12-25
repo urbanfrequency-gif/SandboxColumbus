@@ -1,7 +1,7 @@
 {
  "updated": "2026-12-25",
  "status": "Starting estimate for early study",
- "efficiency": 0.725,
+ "efficiency": 0.75,
  "rent_sources": [
   {
    "label": "Average apartment and condo rent, ZIP 43215: $1,760 a month (Zillow Rental Manager)",
@@ -9,9 +9,14 @@
    "url": "https://www.zillow.com/rental-manager/market-trends/43215/?propertyTypes=apartment-condo"
   },
   {
-   "label": "Median new rental apartment, national: 1,001 sf of building per unit, rounded to 1,000 (U.S. Census Bureau)",
-   "date": "units completed in 2024",
-   "url": "https://www.census.gov/construction/chars/highlights.html"
+   "label": "Average apartment sizes in Columbus: studio 419 sf, one-bedroom 683, two-bedroom 1,009, three-bedroom 1,273 (RentCafe)",
+   "date": "accessed Dec 25, 2026",
+   "url": "https://www.rentcafe.com/average-rent-market-trends/us/oh/columbus/"
+  },
+  {
+   "label": "Topiary Park Crossing, used to check the math: 85,000 sf, 98 apartments (Moody Nolan)",
+   "date": "accessed Dec 25, 2026",
+   "url": "https://moodynolan.com/projects/topiary-park-crossing-affordable-housing/"
   }
  ],
  "zoning_sources": [
@@ -31,6 +36,27 @@
    "url": "https://library.municode.com/oh/columbus/codes/code_of_ordinances?nodeId=TIT33ZOCO_CH3359DODI"
   }
  ],
- "unit_sf": 725,
- "rent_psf_yr": 29.13
+ "rent_psf_yr": 32.2,
+ "units": [
+  {
+   "name": "Studio",
+   "sf": 419,
+   "share": 40
+  },
+  {
+   "name": "1 bed",
+   "sf": 683,
+   "share": 40
+  },
+  {
+   "name": "2 bed",
+   "sf": 1009,
+   "share": 15
+  },
+  {
+   "name": "3 bed",
+   "sf": 1273,
+   "share": 5
+  }
+ ]
 }

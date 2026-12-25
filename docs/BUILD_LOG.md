@@ -172,3 +172,10 @@ Map page redesign: owner picked the title bar from mockup 3 and the side sheet f
 
 ### v0.31
 Homepage picture is now a live 3D map (owner request). Drag to move, right-drag to turn, click a red lot to open its site. The still picture shows first and stays as the backup. The mouse wheel scrolls the page and never zooms the map; touch screens need two fingers to move it, so one finger still scrolls. The map is removed when people leave the homepage (startLive / stopLive).
+
+## v0.32 (Dec 25, 2026) Apartment mix, parking floors, new unit math
+- New sliders on each site: parking or retail floors (starts at 0) and an apartment mix bar (studio, 1, 2 and 3 bed; starts at 40/40/15/5). The mix carries over from site to site, like the rent.
+- Housing space is now 75% of the housing floors (owner; was 72.5%). Apartments = housing space / average size from the mix. Sizes are RentCafe Columbus averages: 419, 683, 1,009 and 1,273 sf, so the starting average is 656 sf (was 725).
+- Starting rent is $32.20 per sf a year ($1,760 x 12 / 656; was $29.13). Same rent per sf for every type.
+- Checked against Topiary Park Crossing (owner's example): 98 apartments in 85,000 sf, the math gives 97.
+- Settings live in data/assumptions.json (efficiency, units). About text and sources updated. Three new checks in scripts/test_page.py.
