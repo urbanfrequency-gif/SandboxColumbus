@@ -1,5 +1,5 @@
 """Gives each owner one name on the map where the county spells the same owner several ways. Run after build_lots.py; safe to run again.
-Only owners that are plainly the same are joined: a typo, an abbreviation, or an old name, with the same mailing address in the county file.
+Only owners that are plainly the same are joined: a typo, an abbreviation, or an old name. Most share a mailing address in the county file; City of Columbus, Franklin County and Mt Olivet Baptist Church use more than one.
 Separate companies stay separate even when they share an address (HCP Columbus Warehouse District I and II, NWD, KCG, numbered street LLCs).
 The county's own spelling is kept in OWNER_COUNTY, so searching for it still works. raw/ is never changed."""
 import json,re,collections
