@@ -174,8 +174,8 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   <label><span class="sw" style="background:var(--lot-infill)"></span><input type="checkbox" checked id="lyI"> Open land, 0.1 to 0.5 acre</label>
   <label><span class="sw" style="background:var(--lot-small)"></span><input type="checkbox" checked id="lyS"> Open land, under 0.1 acre</label>
   <label><span class="sw" style="background:var(--bldg)"></span><input type="checkbox" checked id="lyB"> Existing buildings</label>
-  <label><span class="sw" style="background:linear-gradient(135deg,var(--park) 50%,var(--water) 50%)"></span><input type="checkbox" checked id="lyL"> Parks and water</label>
-  <label><span class="sw" style="background:none;font:700 11px/16px inherit;text-align:center">A</span><input type="checkbox" checked id="lyN"> Street names and highways</label>
+  <label><span class="sw" style="background:linear-gradient(135deg,var(--park) 50%,var(--water) 50%)"></span><input type="checkbox" checked id="lyL"> Parks, water and highways</label>
+  <label><span class="sw" style="background:none;font:700 11px/16px inherit;text-align:center">A</span><input type="checkbox" checked id="lyN"> Street and highway names</label>
   <label class="off"><span class="sw" style="background:none"></span><input type="checkbox" disabled> Neighborhood overlay<span class="sub2">coming</span></label>
   <p class="legend-note">Colors show the size of each open piece. Gaps are streets, or buildings when that layer is off. Parks, water and streets © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
 </div>
@@ -513,8 +513,8 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
       if(view==='site'&&map.queryRenderedFeatures(p,{layers:['bldg3d','box']}).length)return;
       if(h.length)go(h[0].properties.KEY)});
     [['#lyP','lotP'],['#lyI','lotI'],['#lyS','lotS']].forEach(function(x){$(x[0]).addEventListener('change',function(e){vis(x[1],e.target.checked)})});
-    $('#lyN').addEventListener('change',function(e){names=e.target.checked;showNames();vis('hwy',names)});
-    $('#lyL').addEventListener('change',function(e){vis('park',e.target.checked);vis('water',e.target.checked)});
+    $('#lyN').addEventListener('change',function(e){names=e.target.checked;showNames()});
+    $('#lyL').addEventListener('change',function(e){vis('park',e.target.checked);vis('water',e.target.checked);vis('hwy',e.target.checked)});
     $('#lyB').addEventListener('change',function(e){bOutline=e.target.checked;vis('bldgO',bOutline&&view==='map')});
     ready=true;route()}
 

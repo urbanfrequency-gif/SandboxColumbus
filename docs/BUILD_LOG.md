@@ -88,3 +88,6 @@ Owner request: people could drag or zoom far past the lots. Zoom-out now stops a
 
 ## v0.21 (Dec 25, 2026) Street names, bridges and highways
 Street names from OpenStreetMap (owner's QuickOSM highway export, trimmed copy in raw/), shown by importance as you zoom: main, mid, side streets, alleys; 3D shows main and mid only. River bridges are drawn over the water. Highways (I-70, I-71, I-670, SR-315) are light lines with number badges. One Layers checkbox, on by default. Names are drawn as small pictures (nameImage in index.html) so no map font files are needed. scripts/build_streets.py makes data/streets.geojson; run it after build_land.py.
+
+### v0.21.1
+Owner request: highway lines switch on and off with parks and water; street and highway names keep their own checkbox.
