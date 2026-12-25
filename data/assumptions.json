@@ -58,5 +58,11 @@
    "sf": 1273,
    "share": 5
   }
- ]
+ ],
+ "shape": {
+  "fill": 0.84,
+  "full_floors": 8,
+  "upper": 0.5,
+  "note": "From 251 downtown buildings over 40 ft, 2022 USGS LiDAR: the typical one fills 84% of a solid box on its footprint, or 64% at 130 ft and up"
+ }
 }

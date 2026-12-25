@@ -130,6 +130,22 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .tool output{font-weight:600;font-variant-numeric:tabular-nums}
 .tool input[type=range]{width:100%;height:32px;margin:0 0 4px;accent-color:var(--site)}
 .tool .fine{margin:10px 0 0}
+.cus{border-top:var(--edge);margin:12px -20px 0;padding:0 20px}
+.cus summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;cursor:pointer;font-weight:600;list-style:none}
+.cus summary::-webkit-details-marker{display:none}
+.cus summary::after{content:"";width:9px;height:9px;flex:none;border:solid var(--ink);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);margin-right:4px}
+.cus[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.cus summary small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.shp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;padding:0;margin:4px 0 8px;min-width:0}
+.shp legend{padding:0;margin:0 0 8px}
+.shp label{position:relative;cursor:pointer}
+.shp label+label{margin-left:-2px}
+.shp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.shp span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px 8px;border:2px solid var(--ink);font-size:14px;font-weight:600}
+.shp input:checked+span{background:var(--accent);color:var(--accent-ink)}
+.shp input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.shp:disabled{opacity:.45}
+#shpMsg{margin:0 0 14px}
 /* Apartment mix: one bar, three handles. Each handle is a real range input, so the keyboard works too. */
 .mix{position:relative;height:44px;margin:4px 0 6px}
 .mix .bar{position:absolute;inset:6px 0;display:flex;border:var(--edge)}
@@ -324,9 +340,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     newyork:{name:'New York',active:false}
   };
   var CITY='columbus', C=CITIES[CITY];
-  var FT_FLOOR=11.5, MAX_FLOORS=20, START_COVER=70;
+  var FT_FLOOR=11.5, MAX_FLOORS=20, START_COVER=65;
   var LOTS=[], BY={}, AS=null, ready=false, view='', cur=null, bounds=null;
   var box={floors:3,cover:START_COVER,side:0,shop:0};
+  var SHAPE='court', custom=false, tiny=false;   /* building shape and open drop-down carry over from site to site */
+  var SHAPES=[['court','Courtyard','M2 3H22V17H15V9H9V17H2Z'],['tower','Tower','M2 3H22V10H14V17H2ZM2 10H14M9 3V10'],['step','Stepped','M2 3H22V17H2ZM5.5 5.5H18.5V14.5H5.5ZM9 8H15V12H9Z']];
   var bOutline=true, rent=0, CUTS=[40,80,95], MIXC=['#a32c20','#d0685c','#e9aaa2','#f8e0dc'];   /* where the apartment-mix handles sit, in percent */
   var RENT_MIN=15, RENT_MAX=48;
 
@@ -356,9 +374,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     if(da<=0)out.push(a);if((da<0&&db>0)||(da>0&&db<0)){var t=da/(da-db);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out}
   function clip(ps,n,d){var res=[];ps.forEach(function(p){var o=clipRing(p[0],n,d);if(o.length<3||ringArea(o)<.5)return;
     res.push([o].concat(p.slice(1).map(function(h){return clipRing(h,n,d)}).filter(function(h){return h.length>2&&ringArea(h)>.5})))});return res}
-  /* The box covers the chosen share of the lot at full width, starting from one side. */
-  function footprint(f,share,side){
-    if(share>=.999)return f.geometry;
+  /* Building size counted in full floors: whole up to full_floors, then half size. */
+  function eqFloors(n){var q=AS.shape;return Math.min(n,q.full_floors)+q.upper*Math.max(0,n-q.full_floors)}
+  function hull(pts){pts=pts.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});function half(ps){var h=[];ps.forEach(function(p){while(h.length>1){var a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])<=0)h.pop();else break}h.push(p)});h.pop();return h}
+    return half(pts).concat(half(pts.slice().reverse()))}
+  /* Draws the test building as stacked parts. Every shape has the same floor area, so the shape never changes the numbers.
+     The outline is the chosen share of the lot at full width from one side; cutouts take part of it (AS.shape.fill). */
+  function massing(f,share,side,floors,shape){
     var b=bbox(f.geometry),o=[(b[0]+b[2])/2,(b[1]+b[3])/2],ky=364567,kx=ky*Math.cos(o[1]*Math.PI/180);
     var ps=polys(f.geometry).map(function(p){return p.map(function(r){return r.slice(0,-1).map(function(c){return [(c[0]-o[0])*kx,(c[1]-o[1])*ky]})})});
     var best=0,ang=0,big=ps.slice().sort(function(x,y){return ringArea(y[0])-ringArea(x[0])})[0][0];
@@ -370,9 +392,30 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       for(var i=0;i<26;i++){var m=(lo+hi)/2;if(area(clip(ps,n,m))<want)lo=m;else hi=m}return [n,hi]}
     if(ps.length>1){var top=-1,k0=0;for(var k=0;k<36;k++){var t=slice(k*Math.PI/18),low=1,sum=0;ps.forEach(function(p){var w=area([p]),q=area(clip([p],t[0],t[1]))/w;if(w>total*.02)low=Math.min(low,q);sum+=q*q*w/total});
       if(low-sum*.05>top){top=low-sum*.05;k0=k}}a=k0*Math.PI/18}
-    a+=side*Math.PI/2;var sl=slice(a),n=sl[0],hi=sl[1];
-    var out=clip(ps,n,hi).map(function(p){return p.map(function(r){var c=r.map(function(v){return [v[0]/kx+o[0],v[1]/ky+o[1]]});c.push(c[0]);return c})});
-    return {type:'MultiPolygon',coordinates:out}}
+    a+=side*Math.PI/2;
+    var n=[Math.cos(a),Math.sin(a)],t=[-n[1],n[0]],neg=function(v){return [-v[0],-v[1]]};
+    function ext(q,v){var e=[1e12,-1e12];q.forEach(function(p){p[0].forEach(function(c){var d=c[0]*v[0]+c[1]*v[1];e[0]=Math.min(e[0],d);e[1]=Math.max(e[1],d)})});return e}
+    function solve(fn,lo,hi,w){for(var i=0;i<26;i++){var m=(lo+hi)/2;if(area(fn(m))<w)lo=m;else hi=m}return fn(hi)}
+    function slab(q,v,w){var e=ext(q,v);return solve(function(m){return clip(q,v,m)},e[0],e[1],w)}
+    var P=total*share*AS.shape.fill,T=P*AS.shape.upper,F=AS.shape.full_floors,low=Math.min(floors,F),out=slab(ps,n,total*share),d=ext(out,n),w=ext(out,t),parts=null;
+    var small=total<6000||d[1]-d[0]<50||w[1]-w[0]<60;
+    function ok(q,w){return Math.abs(area(q)-w)<.02*w}
+    if(!small&&shape==='step'){
+      var q=floors>F?1.1355:1.062,k=Math.min(floors>F?5:floors-1,floors),tiers=[],left=P*eqFloors(floors)-q*P*k,m=floors-k;
+      if(!k)tiers=[[P,0,floors]];
+      else if(floors>F){var r=left/m,k1=Math.ceil(m/2);tiers=[[q*P,0,k],[1.28*r,k,k+k1],[(left-1.28*r*k1)/(m-k1),k+k1,floors]]}
+      else tiers=[[q*P,0,k],[left,k,floors]];
+      var g=slab(ps,n,tiers[0][0]),H=hull([].concat.apply([],g.map(function(p){return p[0]}))),E=H.map(function(p,i){var z=H[(i+1)%H.length],l=Math.hypot(z[0]-p[0],z[1]-p[1])||1,v=[(z[1]-p[1])/l,-(z[0]-p[0])/l];return [v,v[0]*p[0]+v[1]*p[1]]});
+      var inset=function(e){return E.reduce(function(q,x){return clip(q,x[0],x[1]-e)},g)};
+      parts=tiers.map(function(x,i){return {g:i?solve(function(m){return inset(-m)},-Math.hypot(d[1]-d[0],w[1]-w[0]),0,x[0]):g,w:x[0],b:x[1],t:x[2]}})}
+    else if(!small){
+      var mid=d[0]+(d[1]-d[0])*.45,front=clip(out,n,mid),back=clip(out,neg(n),-mid);if(!back.length)back=front;var e=ext(back,t),full=e[1]-e[0];
+      var base=solve(function(x){return front.concat(clip(back,t,e[0]+x),shape==='court'?clip(back,neg(t),-(e[1]-x)):[])},0,shape==='court'?full/2:full,P);
+      parts=[{g:base,w:P,b:0,t:low}];if(floors>F)parts.push({g:slab(base,shape==='court'?n:t,T),w:T,b:F,t:floors})}
+    if(!parts||!parts.every(function(x){return ok(x.g,x.w)})){var pl=slab(ps,n,P);parts=[{g:pl,w:P,b:0,t:low}];if(floors>F)parts.push({g:slab(pl,t,T),w:T,b:F,t:floors})}
+    var fc={type:'FeatureCollection',features:parts.map(function(x){return {type:'Feature',properties:{b:x.b*FT_FLOOR*.3048,t:x.t*FT_FLOOR*.3048},
+      geometry:{type:'MultiPolygon',coordinates:x.g.map(function(p){return p.map(function(r){var c=r.map(function(v){return [v[0]/kx+o[0],v[1]/ky+o[1]]});c.push(c[0]);return c})})}}})};
+    fc.small=small;return fc}
 
   /* ---------- Camera ---------- */
   function pad(){return isDesk()?{top:36,bottom:40,left:40,right:64}:{top:66,bottom:Math.min($('#panel').offsetHeight,innerHeight*.6)+(view==='site'?95:14),left:20,right:20}}
@@ -490,7 +533,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     if(overlaps(k,picked))return say('That piece overlaps land already in this site.');
     if(options().indexOf(k)<0)return say('That lot is not next to this site. Pick one with a dashed outline.');
     setPicked(picked.concat(k),'Added '+(BY[k].properties.ADDRESS?String(BY[k].properties.ADDRESS):'parcel '+BY[k].properties.PARCELID)+'.')}
-  function paintSite(){map.setFilter('sel',['in',['get','KEY'],['literal',picked]]);map.setFilter('pick',['in',['get','KEY'],['literal',picked]]);map.setFilter('bldg3d',['!',['any'].concat(picked.map(function(k){return ['in',k+'|',['coalesce',['get','on'],'']]}))]);map.setFilter('nb',['in',['get','KEY'],['literal',adding?options():[]]]);drawBox(true)}
+  function paintSite(){map.setFilter('sel',['in',['get','KEY'],['literal',picked]]);map.setFilter('pick',['in',['get','KEY'],['literal',picked]]);map.setFilter('bldg3d',['!',['any'].concat(picked.map(function(k){return ['in',k+'|',['coalesce',['get','on'],'']]}))]);map.setFilter('nb',['in',['get','KEY'],['literal',adding?options():[]]]);drawBox()}
   function setAdding(on){adding=on;setSheet(0);$('#panel').classList.toggle('adding',on);renderDetail();vis('box',!on);vis('pick',on);showBuildings();paintSite();
     if(on){$('#detail').scrollTop=0;fitLot(cur,true)}else fitLot(cur)}
 
@@ -516,14 +559,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +'<div class="row"><label for="cv">Share of lot built on</label><output id="cvO"></output></div><input type="range" id="cv" min="20" max="100" step="5">'
       +'<div class="row"><label for="rn">Annual rent per sf</label><output id="rnO"></output></div><input type="range" id="rn" min="'+RENT_MIN+'" max="'+RENT_MAX+'" step="0.1">'
       +'<div class="row"><label for="sh">Parking or retail floors</label><output id="shO"></output></div><input type="range" id="sh" min="0" step="1">'
+      +'<details class="cus" id="cus"'+(custom?' open':'')+'><summary><span>Customize building<small id="cusO"></small></span></summary>'
+      +'<fieldset id="shp" class="shp"><legend>Building shape</legend>'+SHAPES.map(function(x){return '<label><input type="radio" name="shp" value="'+x[0]+'"'+(x[0]===SHAPE?' checked':'')+'><span><svg viewBox="0 0 24 20" width="34" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="'+x[2]+'"/></svg>'+x[1]+'</span></label>'}).join('')+'</fieldset><p class="sub" id="shpMsg"></p>'
       +'<div class="row"><span>Apartment mix</span></div><div class="mix" id="mix" role="group" aria-label="Apartment mix"><div class="bar" aria-hidden="true">'+MIXC.map(function(c){return '<div style="background:'+c+'"></div>'}).join('')+'</div>'
       +CUTS.map(function(c,i){return '<input type="range" min="0" max="100" step="5" value="'+c+'" data-i="'+i+'" aria-label="Line between '+AS.units[i].name+' and '+AS.units[i+1].name+'">'}).join('')+'</div>'
       +'<div class="mk" id="mk">'+AS.units.map(function(u,i){return '<div><i style="background:'+MIXC[i]+'"></i>'+u.name+'<b></b><span></span></div>'}).join('')+'</div>'
-      +'<p class="sub fine">Hallways, lobby and amenities take '+Math.round(100-AS.efficiency*100)+'% of the housing floors.</p></section>'
+      +'<p class="sub fine">Hallways, lobby and amenities take '+Math.round(100-AS.efficiency*100)+'% of the housing floors.</p></details></section>'
       +'<div class="nums"><div><span>Building size</span><b id="oSf"></b></div><div><span>Yearly rent potential</span><b id="oRent"></b></div></div><div class="homes"><b id="oHomes"></b><span id="oAvg"></span></div>'
       +'<div class="acts"><button id="add">Add lots</button><button id="side">Move building</button></div>'
       +'<div class="cell under"><p class="sub" id="oUnits"></p>'
-      +'<p class="sub">'+(z[0]?'<b>'+z[0]+'</b> ':'')+'This building is a size test, not an approved design.'+(p.SF<2000?' This piece is very small and probably can\'t hold a building by itself.':'')+'</p>'
+      +'<p class="sub">'+(z[0]?'<b>'+z[0]+'</b> ':'')+'This building is a size test, not an approved design. The size allows for cutouts and smaller floors above the '+AS.shape.full_floors+'th.'+(p.SF<2000?' This piece is very small and probably can\'t hold a building by itself.':'')+'</p>'
       +'<button class="btn2" id="near" aria-pressed="'+hideNear+'">'+(hideNear?'Show':'Hide')+' nearby buildings</button></div>'
       +list+'<div class="cell"><dl class="facts">'+(many?fact('Open land',num(p.SF)+' sf'+cleared())
         +fact('County land value',p.LAND>0?money(p.LAND)+(lots().some(function(f){return cut(f.properties)})?'*<span class="sub">*For the whole parcels</span>':'')+(p.NOLAND?'<span class="sub">'+p.NOLAND+' of '+p.N+' lots have no single value listed</span>':''):'None listed')
@@ -538,12 +583,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +'<p class="note">Estimates for early study. Not an appraisal. To share this site, copy the page address.</p></div>';
     $('#fl').value=box.floors;$('#cv').value=box.cover;$('#rn').value=rent;
     $('#rn').addEventListener('input',function(e){rent=+e.target.value;numbers()});
-    $('#fl').addEventListener('input',function(e){box.floors=+e.target.value;queue(false)});
-    $('#cv').addEventListener('input',function(e){box.cover=+e.target.value;queue(true)});
+    $('#fl').addEventListener('input',function(e){box.floors=+e.target.value;queue()});
+    $('#cv').addEventListener('input',function(e){box.cover=+e.target.value;queue()});
     $('#sh').addEventListener('input',function(e){box.shop=+e.target.value;numbers()});
     /* Dragging one handle into another pushes it along, so none gets stuck. */
     $('#mix').addEventListener('input',function(e){var i=+e.target.dataset.i,v=+e.target.value;CUTS=CUTS.map(function(c,j){return j<i?Math.min(c,v):j>i?Math.max(c,v):v});numbers()});
-    $('#side').addEventListener('click',function(){box.side=(box.side+1)%4;queue(true)});
+    $('#shp').addEventListener('change',function(e){SHAPE=e.target.value;queue()});
+    $('#cus').addEventListener('toggle',function(){custom=this.open});
+    $('#side').addEventListener('click',function(){box.side=(box.side+1)%4;queue()});
     $('#near').addEventListener('click',function(){hideNear=!hideNear;this.setAttribute('aria-pressed',hideNear);this.textContent=hideNear?'Show nearby buildings':'Hide nearby buildings';showBuildings()});
     $('#back').addEventListener('click',function(){go('map')});
     $('#add').addEventListener('click',function(){setAdding(true)});
@@ -556,10 +603,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   /* Whole apartments of each type that add up to the total: round down, then give the leftovers to the largest remainders. */
   function split(u,m){var r=m.map(function(x){return u*x/100}),c=r.map(Math.floor),left=u-c.reduce(function(a,b){return a+b},0);
     r.map(function(x,i){return [x-c[i],i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,left).forEach(function(x){c[x[1]]++});return c}
-  function numbers(){var plate=cur.properties.SF*box.cover/100,shop=Math.min(box.shop,box.floors-1),net=plate*(box.floors-shop)*AS.efficiency,m=mix(),
+  function numbers(){var plate=cur.properties.SF*box.cover/100*AS.shape.fill,all=eqFloors(box.floors),shop=Math.min(box.shop,box.floors-1),net=plate*(all-eqFloors(shop))*AS.efficiency,m=mix(),
       avg=m.reduce(function(t,x,i){return t+x*AS.units[i].sf},0)/100,u=Math.floor(net/avg+1e-9),c=split(u,m);
     $('#flO').textContent=box.floors+' (about '+Math.round(box.floors*FT_FLOOR)+' ft)';$('#cvO').textContent=box.cover+'%';
-    $('#oSf').textContent=num(plate*box.floors)+' sf';$('#oRent').textContent=mm(net*rent);
+    $('#oSf').textContent=num(plate*all)+' sf';$('#oRent').textContent=mm(net*rent);
     $('#rnO').textContent='$'+rent.toFixed(2)+' a year';
     $('#sh').max=box.floors-1;$('#sh').value=shop;$('#sh').disabled=box.floors<2;$('#shO').textContent=shop?shop+' of '+box.floors:'None';
     $('#mix').querySelectorAll('input').forEach(function(e,i){e.value=CUTS[i];e.setAttribute('aria-valuetext',AS.units.map(function(q,k){return q.name+' '+m[k]+'%'}).join(', '))});
@@ -567,19 +614,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     $('#mk').querySelectorAll('div').forEach(function(e,i){e.querySelector('b').textContent=m[i]+'%';e.querySelector('span').textContent=num(c[i])+(c[i]===1?' unit':' units')});
     $('#oHomes').textContent=num(u);$('#oAvg').textContent=(u===1?'apartment':'apartments')+', averaging '+num(avg)+' sf';
     $('#oUnits').textContent=(u?'':'Too small for one average apartment. ')+'Rent is for apartments only, before vacancy and expenses.';
-    $('#side').disabled=box.cover>=100}
-  var pend=false,geo=false;
-  function queue(g){geo=geo||g;numbers();if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;drawBox(geo);geo=false})}
-  function drawBox(g){if(!ready||!cur)return;
-    if(g)map.getSource('box').setData({type:'Feature',properties:{},geometry:footprint(cur,box.cover/100,box.side)});
-    map.setPaintProperty('box','fill-extrusion-height',box.floors*FT_FLOOR*.3048)}
+    cusLine()}
+  var pend=false;
+  function queue(){numbers();if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;drawBox()})}
+  function drawBox(){if(!ready||!cur)return;var d=massing(cur,box.cover/100,box.side,box.floors,SHAPE),e=$('#shpMsg');
+    map.getSource('box').setData({type:'FeatureCollection',features:d.features});
+    if(e){e.textContent=d.small?'This lot is too small or narrow for cutouts, so the building stays a simple box.':'The shape changes the picture, not the numbers.';$('#shp').disabled=tiny=d.small;cusLine()}}
+  function cusLine(){$('#cusO').textContent=(tiny?'Simple box':SHAPES.filter(function(x){return x[0]===SHAPE})[0][1])+', '+mix().join(' / ')}
 
   function startAvg(){return AS.units.reduce(function(t,u){return t+u.sf*u.share},0)/100}
   function renderMeth(){var p=function(x){return Math.round(x*100)+'%'};
-    $('#meth').innerHTML='<ul><li><b>Building size</b> = open land x share of lot built on x all floors. You set the last two.</li>'
+    $('#meth').innerHTML='<ul><li><b>Building size</b> = open land x share of lot built on x '+p(AS.shape.fill)+' x floors. The '+p(AS.shape.fill)+' leaves room for courtyards and cutouts. Floors above the '+AS.shape.full_floors+'th count as half size, because tall buildings get narrower. Both come from the shapes of 251 downtown buildings over 40 feet tall (USGS LiDAR, 2022). The building shape you pick changes the picture, not the size.</li>'
+    +'<li><b>Share of lot built on</b> starts at '+START_COVER+'%. That is my assumption, set so the math comes close to Topiary Park Crossing: 85,000 sf in five floors on a 31,432 sf lot. This math gives '+num(Math.round(31432*START_COVER/100*AS.shape.fill*5/1000)*1000)+' sf.</li>'
     +'<li><b>Combined sites</b> can join lots that touch or sit within 25 feet of each other, up to '+MAX_LOTS+' lots. Any gap between them, such as an alley, stays open. Existing buildings are left out.</li>'
     +'<li><b>Building height</b> uses '+FT_FLOOR+' feet per floor. The slider stops at '+MAX_FLOORS+' floors to stay realistic. That is our choice, not a code limit.</li>'
-    +'<li><b>Housing space</b> = open land x share of lot built on x housing floors x '+p(AS.efficiency)+'. The other '+p(1-AS.efficiency)+' is hallways, lobby and amenities. The '+p(AS.efficiency)+' is my assumption. Parking and retail floors count toward the building size, but not toward apartments or rent.</li>'
+    +'<li><b>Housing space</b> = building size without parking or retail floors x '+p(AS.efficiency)+'. The other '+p(1-AS.efficiency)+' is hallways, lobby and amenities. The '+p(AS.efficiency)+' is my assumption. Parking and retail floors count toward the building size, but not toward apartments or rent.</li>'
     +'<li><b>Apartments</b> = housing space / average apartment size. The average comes from the apartment mix you set and average Columbus sizes: '+AS.units.map(function(u){return u.name.toLowerCase()+' '+num(u.sf)+' sf'}).join(', ')+'. The starting mix of '+AS.units.map(function(u){return u.share+'%'}).join(', ')+' is my assumption.</li>'
     +'<li><b>Checked against a real building:</b> Topiary Park Crossing has 98 apartments in 85,000 sf. This math gives '+Math.floor(85000*AS.efficiency/startAvg())+' for a building that size.</li>'
     +'<li><b>Rent potential</b> = housing space x annual rent per sf. Every apartment type uses the same rent per sf, so changing the mix does not change the rent. Apartments only, before vacancy and expenses.</li>'
@@ -666,7 +715,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     map.addLayer({id:'pick',type:'fill',source:'lots',filter:['==',['get','KEY'],''],layout:{visibility:'none'},paint:{'fill-opacity':0.95}},'sel');
     map.addLayer({id:'nb',type:'line',source:'lots',filter:['==',['get','KEY'],''],paint:{'line-width':2,'line-dasharray':[2,1.5]}});
     map.addLayer({id:'bldg3d',type:'fill-extrusion',source:'bldg',layout:{visibility:'none'},paint:{'fill-extrusion-height':['get','h'],'fill-extrusion-base':['coalesce',['get','b'],0],'fill-extrusion-opacity':1}});
-    map.addLayer({id:'box',type:'fill-extrusion',source:'box',layout:{visibility:'none'},paint:{'fill-extrusion-height':10,'fill-extrusion-opacity':0.85}});
+    map.addLayer({id:'box',type:'fill-extrusion',source:'box',layout:{visibility:'none'},paint:{'fill-extrusion-height':['get','t'],'fill-extrusion-base':['get','b'],'fill-extrusion-opacity':0.9}});
     NAMES=nameLayers(map);
     applyTheme();showNames();
     var L=['lotP','lotI','lotS'];

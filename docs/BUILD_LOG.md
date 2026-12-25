@@ -182,3 +182,10 @@ Homepage picture is now a live 3D map (owner request). Drag to move, right-drag 
 
 ### v0.32.1
 One name per owner (owner request: Capital Square Ltd and Capitol Square Ltd are the same). `scripts/owner_names.py` holds the list of joined names; run it after build_lots.py. 349 owner names became 309, on 204 lots, mostly Columbus State (its former name was Columbus Technical Institute). Joined names share a mailing address, except where the name itself is clear (City of Columbus, Franklin County Commissioners, and Mt Olivet Baptist Church, which uses 428 and 429 E Rich St); separate companies at one address stay separate. The county's spelling is kept in OWNER_COUNTY and still works in search. Lot shapes, sizes and links did not change.
+
+## v0.33 (Dec 25, 2026) Building shapes and lower building sizes
+- Owner said building sizes looked too high. Checked: Topiary Park Crossing's lot (31,432 sf, 5 floors) gave 110,000 sf against a real 85,000. 251 downtown buildings over 40 ft fill 84% of a solid box on their footprint, 64% at 130 ft and up (2022 LiDAR).
+- New math: open land x share x 84% x floors, with floors above the 8th counted as half size (`shape` in data/assumptions.json, `eqFloors()`). Share of lot built on starts at 65% (was 70%), fitted to Topiary Park Crossing: now 86,000 sf. From 9 to 12 floors the result may run a little low.
+- "Customize building" drop-down (owner request): building shape (Courtyard, Tower, Stepped) and the apartment mix. Both choices and the open drop-down carry over between sites. Parking or retail floors stay outside it.
+- `massing()` replaced `footprint()`: draws the building as stacked parts with the same floor area in every shape. Lots under 6,000 sf, or where the building would be under 50 ft deep or 60 ft long, stay a simple box (806 of 1,006 lots at the starting settings).
+- Tested on every lot x 3 shapes x 8 heights x 3 shares x 2 directions (144,864 cases): drawn floor area is within 3% of the number shown. Move building now also works at 100% share.
