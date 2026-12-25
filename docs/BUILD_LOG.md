@@ -60,3 +60,9 @@ scripts/lidar_buildings.py splits buildings into height sections from USGS 3DEP 
 114 of the 131 map buildings 100 ft and up now show setbacks, podiums and tapered tops from LiDAR (1,005 sections). The rest stay simple boxes: 12 footprints where LiDAR and county heights differ by over 30 ft, 2 with no clean match on the map (2735, 2848), others not processed. buildings.geojson went from 1.3 to 1.9 MB (224 to 319 KB compressed).
 Rerun: download the tiles from tile_urls() (47 tiles, 1.3 GB), run scripts/lidar_buildings.py (about 13 min), then scripts/merge_lidar.py once on the simple footprints (from commit b3025d6).
 To check: footprint 3708 (near Nationwide and High) is 639 ft in county data, 485 ft in LiDAR.
+
+## v0.14 (Dec 24, 2026) Nationwide block fixed, outside buildings removed
+- County footprint 3708 is a 36-acre outline covering many separate buildings (Nationwide towers to the convention center), all drawn at 639 ft. It is now split by LiDAR into 133 sections, tallest 489 ft, with streets left open (BLOCKS in lidar_buildings.py). Buildings within 300 ft of it also get LiDAR shapes at any height (AROUND).
+- scripts/trim_buildings.py keeps only buildings inside the outline around all lots plus 200 ft: 1,016 of 3,917. No lots changed. buildings.geojson is 1.0 MB (171 KB compressed).
+- Order: simple footprints (commit b3025d6), trim_buildings.py, lidar_buildings.py, merge_lidar.py. "No match" lines from the merge are mostly trimmed buildings.
+- Footprint 3520 (39.97189, -83.00433, beside North Market) stays at the county's 314 ft: likely the Merchant Building, started after the 2022 flight.

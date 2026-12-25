@@ -1,5 +1,6 @@
 """Splits building footprints into sections at their real roof heights, using USGS 3DEP LiDAR tiles (EPSG:6549-type Ohio South feet, same grid as the county data).
 Usage: python3 scripts/lidar_buildings.py <folder of .laz tiles> <output geojson>
+Optional third argument: comma-separated OBJECTIDs, to run just those.
 Only buildings fully inside the tiles are changed. Output is in feet; heights are above the ground beside each building."""
 import sys,glob,json,numpy as np,laspy,shapely
 from shapely.geometry import shape,mapping,box
@@ -7,6 +8,8 @@ from shapely.ops import unary_union
 from scipy import ndimage as nd
 from rasterio import features,transform as rt
 MINH=100             # only buildings this tall (county ft) get LiDAR shapes; the rest stay simple boxes
+BLOCKS={3708}         # county footprints that lump many separate buildings together: always split by LiDAR, open ground between them dropped
+AROUND=300           # buildings this close (ft) to a BLOCKS footprint get LiDAR shapes whatever their height
 CELL,STEP,MINSEC=2,8,400   # grid ft, height jump that starts a new section ft, smallest section sf
 def sections(g,x,y,z,ground):
     b=g.buffer(4).bounds; w,h=int((b[2]-b[0])/CELL)+1,int((b[3]-b[1])/CELL)+1; T=rt.from_origin(b[0],b[1]+h*CELL,CELL,CELL)
@@ -24,22 +27,26 @@ def sections(g,x,y,z,ground):
     # tapering tops (like LeVeque Tower) have no flat roof: cut what's left into 40 ft height bands, ignoring thin walls
     m=n+1
     for lo in range(int(top[mask].min()),int(top[mask].max())+1,40):
-        band=nd.binary_opening(mask&(lab==0)&(top>=lo)&(top<lo+40),np.ones((4,4))); L,k=nd.label(band)
+        band=nd.binary_opening(mask&(lab==0)&(top>=lo)&(top<lo+40),np.ones((4,4))); L,k=nd.label(band); cnt=np.bincount(L.ravel()); ob=nd.find_objects(L)
         for q in range(1,k+1):
-            if (L==q).sum()*CELL*CELL>=MINSEC/2: lab[L==q]=m; m+=1
+            if cnt[q]*CELL*CELL>=MINSEC/2: a=ob[q-1]; lab[a][L[a]==q]=m; m+=1
     if not lab.any(): lab=mask.astype(int)
     i=nd.distance_transform_edt(lab==0,return_distances=False,return_indices=True); lab=np.where(mask,lab[tuple(i)],0)
-    ids=[k for k in np.unique(lab) if k]; hh={k:float(np.median(top[lab==k]))-ground for k in ids}
+    ids=[int(k) for k in np.unique(lab) if k]; ob=dict(enumerate(nd.find_objects(lab),1)); size=np.bincount(lab.ravel()).tolist()
+    med=lambda k:float(np.median(top[ob[k]][lab[ob[k]]==k]))-ground
+    hh={k:med(k) for k in ids}
     # merge touching sections of nearly the same height
     ch=True
     while ch and len(ids)>1:
         ch=False
-        for k in sorted(ids,key=lambda k:(lab==k).sum()):
-            ring=nd.binary_dilation(lab==k)&(lab!=k)&(lab>0); near=[q for q in np.unique(lab[ring])]
+        for k in sorted(ids,key=lambda k:size[k]):
+            a=tuple(slice(max(0,o.start-1),o.stop+1) for o in ob[k]); w_=lab[a]
+            near=[int(q) for q in np.unique(w_[nd.binary_dilation(w_==k)&(w_!=k)&(w_>0)])]
             if not near: continue
             q=min(near,key=lambda q:abs(hh[q]-hh[k]))
-            if abs(hh[q]-hh[k])<STEP or (lab==k).sum()*CELL*CELL<MINSEC/2:
-                lab[lab==k]=q; ids.remove(k); hh[q]=float(np.median(top[lab==q]))-ground; ch=True; break
+            if abs(hh[q]-hh[k])<STEP or size[k]*CELL*CELL<MINSEC/2:
+                w_[w_==k]=q; ids.remove(k); size[q]+=size[k]; size[k]=0
+                ob[q]=tuple(slice(min(o.start,t.start),max(o.stop,t.stop)) for o,t in zip(ob[q],ob[k])); hh[q]=med(q); ch=True; break
     ps=[(shape(s),int(v)) for s,v in features.shapes(lab.astype('int32'),mask=lab>0,transform=T)]
     geo=shapely.coverage_simplify([p for p,_ in ps],5) if len(ps)>1 else [ps[0][0]]
     if len(ps)==1: return [(g,hh[ps[0][1]])]
@@ -53,7 +60,8 @@ def sections(g,x,y,z,ground):
     return out
 def tall():
     F=json.load(open('raw/building_footprints_v1.geojson'))['features']
-    return [(shape(f['geometry']).buffer(0),f['properties']) for f in F if (f['properties']['Roof_Height'] or 0)>=MINH]
+    A=[(shape(f['geometry']).buffer(0),f['properties']) for f in F]; hub=unary_union([g for g,p in A if p['OBJECTID'] in BLOCKS])
+    return [(g,p) for g,p in A if (p['Roof_Height'] or 0)>=MINH or (g.area>=1500 and g.distance(hub)<AROUND)]
 def tile_urls():   # listed tiles (1250 ft grid) that the tall buildings touch
     urls=open('docs/lidar_tiles_downtown.txt').read().split(); want=set()
     for g,p in tall():
@@ -62,7 +70,9 @@ def tile_urls():   # listed tiles (1250 ft grid) that the tall buildings touch
             for j in range(int(b[1]//1250),int(b[3]//1250)+1): want.add(f"BS{i*1250//1000}{j*1250//1000:04d}")
     return [u for u in urls if any(n+'.laz' in u for n in want)]
 if __name__=='__main__':
-    todo=tall(); near=shapely.STRtree([g.buffer(30).envelope for g,p in todo])
+    todo=tall(); only=set(map(int,sys.argv[3].split(','))) if len(sys.argv)>3 else None
+    if only: todo=[t for t in todo if t[1]['OBJECTID'] in only]
+    near=shapely.STRtree([g.buffer(30).envelope for g,p in todo])
     X,Y,Z,GX=[],[],[],[]; tiles=[]
     for f in glob.glob(sys.argv[1]+'/*.laz'):   # keep only the points around tall buildings, so memory stays small
         l=laspy.read(f); c=np.asarray(l.classification); x,y,z=np.asarray(l.x),np.asarray(l.y),np.asarray(l.z)
@@ -79,11 +89,14 @@ if __name__=='__main__':
         k[np.where(k)[0]]=shapely.contains_xy(g,X[k],Y[k])
         if k.sum()<100: continue
         hi=np.percentile(Z[k],99.9)-ground
-        if abs((p['Roof_Height'] or 0)-hi)>30:   # flight and county disagree: probably built or changed since 2022
+        block=p['OBJECTID'] in BLOCKS
+        if not block and abs((p['Roof_Height'] or 0)-hi)>30:   # flight and county disagree: probably built or changed since 2022
             print('left on county height:',p['OBJECTID'],g.centroid.wkt[:40],'county',round(p['Roof_Height'] or 0),'lidar',round(hi)); continue
-        s=sections(g,X[k],Y[k],Z[k],ground)
+        if block:   # add the ground points, so streets and plazas inside the outline are not filled in as building
+            v=shapely.contains_xy(g,G[:,0],G[:,1]); s=sections(g,np.r_[X[k],G[v,0]],np.r_[Y[k],G[v,1]],np.r_[Z[k],G[v,2]],ground)
+        else: s=sections(g,X[k],Y[k],Z[k],ground)
         if not s: continue
-        s=[(q,max(h,8)) for q,h in s if h>4]
+        s=[(q,max(h,8)) for q,h in s if h>(15 if block else 4)]
         for q,h in s: out.append({'type':'Feature','properties':{'id':p['OBJECTID'],'h':round(h,1),'county':round(p['Roof_Height'] or 0,1),'n':len(s)},'geometry':mapping(q)})
     json.dump({'type':'FeatureCollection','features':out},open(sys.argv[2],'w'))
     print('buildings',len({f['properties']['id'] for f in out}),'sections',len(out))
