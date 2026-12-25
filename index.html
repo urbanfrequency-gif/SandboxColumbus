@@ -348,7 +348,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function applyTheme(){[map,mini].forEach(function(m){if(m&&m.getLayer('lotS'))theme(m)})}
   function theme(m){
     m.listImages().forEach(function(id){if(/^(st|hw):/.test(id)){m.removeImage(id);nameImage(m,id)}});
-    [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['park','fill-color','--park'],['water','fill-color','--water'],['bridge','fill-color','--bg'],['roadE','line-color','--road-edge'],['roadI','line-color','--road-in'],['hwy','line-color','--road'],['hwyF','fill-color','--road'],['rail','line-color','--rail'],['ties','line-color','--rail'],['bldgO','fill-color','--bldg'],['bldgX','fill-color','--bldg'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site3']   /* darker than --site: the 3D lighting brightens it back to the brand purple */,['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
+    [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['park','fill-color','--park'],['water','fill-color','--water'],['bridge','fill-color','--bg'],['roadE','line-color','--road-edge'],['roadI','line-color','--road-in'],['hwy','line-color','--road'],['rail','line-color','--rail'],['ties','line-color','--rail'],['bldgO','fill-color','--bldg'],['bldgX','fill-color','--bldg'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site3']   /* darker than --site: the 3D lighting brightens it back to the brand purple */,['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
       .forEach(function(x){if(m.getLayer(x[0]))m.setPaintProperty(x[0],x[1],css(x[2]))})}
   function refilter(){[['lotP','prime'],['lotI','infill'],['lotS','small']].forEach(function(x){
     var f=['all',['==',['get','TIER'],x[1]]];map.setFilter(x[0],f)})}
@@ -536,7 +536,6 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     /* Roads: real width in feet, drawn as an outline with a lighter middle so they stay quiet under the lots. */
     var ft=function(add,z){return ['interpolate',['exponential',2],['zoom'],10,['+',add,['*',['get','w'],.0052]],18,['+',add,['*',['get','w'],1.33]]]};
     [['roadE',1.6],['roadI',0]].forEach(function(x){m.addLayer({id:x[0],type:'line',source:'streets',filter:['==',['get','k'],'rd'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-width':ft(x[1])}})});
-    m.addLayer({id:'hwyF',type:'fill',source:'streets',filter:['==',['get','k'],'hf'],paint:{}});
     m.addLayer({id:'hwy',type:'line',source:'streets',filter:['==',['get','k'],'hw'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-width':['interpolate',['exponential',2],['zoom'],11,1.4,14,3.5,16,11,18,44]}});
     m.addLayer({id:'rail',type:'line',source:'streets',filter:['==',['get','k'],'rl'],paint:{'line-width':['interpolate',['linear'],['zoom'],11,.7,14,1,17,1.8]}});
     m.addLayer({id:'ties',type:'line',source:'streets',minzoom:12.4,filter:['==',['get','k'],'rl'],paint:{'line-width':['interpolate',['linear'],['zoom'],12.4,3,14,5,17,9],'line-dasharray':['step',['zoom'],['literal',[.35,2]],14,['literal',[.25,1.6]],16,['literal',[.2,1.5]]]}});
@@ -571,7 +570,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
       if(h.length)go(h[0].properties.KEY)});
     [['#lyP','lotP'],['#lyI','lotI'],['#lyS','lotS']].forEach(function(x){$(x[0]).addEventListener('change',function(e){vis(x[1],e.target.checked)})});
     $('#lyN').addEventListener('change',function(e){names=e.target.checked;showNames()});
-    $('#lyL').addEventListener('change',function(e){vis('park',e.target.checked);['water','roadE','roadI','hwyF','hwy','rail','ties'].forEach(function(l){vis(l,e.target.checked)})});
+    $('#lyL').addEventListener('change',function(e){vis('park',e.target.checked);['water','roadE','roadI','hwy','rail','ties'].forEach(function(l){vis(l,e.target.checked)})});
     $('#lyB').addEventListener('change',function(e){bOutline=e.target.checked;if(view!=='home')showBuildings()});
     $('#dimBtn').addEventListener('click',flip);ready=true;route()}
 

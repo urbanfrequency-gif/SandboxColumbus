@@ -145,3 +145,6 @@ Owner request: I-70 / I-71 split at the southeast corner filled in as one solid 
 
 ### v0.27.3
 Owner request: no grass in the interchange, road only. The green from v0.27.2 is removed.
+
+### v0.27.4
+Owner request: the southeast highway corner is back to how it was in v0.27.1 (thin highway lines). Do not fill it in again without asking.
