@@ -179,3 +179,6 @@ Homepage picture is now a live 3D map (owner request). Drag to move, right-drag 
 - Starting rent is $32.20 per sf a year ($1,760 x 12 / 656; was $29.13). Same rent per sf for every type.
 - Checked against Topiary Park Crossing (owner's example): 98 apartments in 85,000 sf, the math gives 97.
 - Settings live in data/assumptions.json (efficiency, units). About text and sources updated. Three new checks in scripts/test_page.py.
+
+### v0.32.1
+One name per owner (owner request: Capital Square Ltd and Capitol Square Ltd are the same). `scripts/owner_names.py` holds the list of joined names; run it after build_lots.py. 349 owner names became 309, on 204 lots, mostly Columbus State (its former name was Columbus Technical Institute). Only names with the same owner and mailing address were joined; separate companies at one address stay separate. The county's spelling is kept in OWNER_COUNTY and still works in search. Lot shapes, sizes and links did not change.

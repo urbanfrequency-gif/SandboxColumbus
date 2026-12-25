@@ -16,7 +16,7 @@ All coordinates are lat/long (EPSG:4326). Measure area and distance in the local
 
 ## Order of work
 1. Pick a small pilot area. Export parcels and footprints for it.
-2. Write a city version of `scripts/build_lots.py`, then run `scripts/build_neighbors.py` on the result (its projection and paths are set for Columbus).
+2. Write a city version of `scripts/build_lots.py`, then `scripts/owner_names.py` (one name per owner; needs its own list for each city) and `scripts/build_neighbors.py` on the result (its projection and paths are set for Columbus).
 3. Do the page changes below.
 4. Run `scripts/test_page.py`, look at the screenshots, update the private preview, then go public only when the owner says so.
 

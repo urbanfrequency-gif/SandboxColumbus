@@ -293,7 +293,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     <h3>Overview</h3>
     <ul>
       <li><b>Open land:</b> The part of each parcel that is clear of larger buildings. Where a building takes up part of a lot, only the unbuilt portion is shown. Small structures, up to about 1,000 sf, are treated as removable and counted as open land. A few lots are shown whole by choice, notably in the Arena District, as if their buildings were torn down. The sites were picked by hand from county records using QGIS.</li>
-      <li><b>Owners, sales and land values:</b> Come from Franklin County Auditor records, December 2026.</li>
+      <li><b>Owners, sales and land values:</b> Come from Franklin County Auditor records, December 2026. Where the county spells one owner several ways, the map uses one name.</li>
       <li><b>Buildings:</b> Use county footprints and roof heights. Buildings above 100 ft are recorded using 2022 LiDAR data, so newer changes may be missing. The flat, faded buildings around the edge are there for context only. LiDAR credit: <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS 3D Elevation Program</a> (3DEP), Ohio Statewide Phase 3.</li>
       <li><b>Parks, water, streets and railroads:</b> Sourced from © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, December 2026. Road widths are approximate.</li>
       <li><b>Other green space:</b> Some green on the map is not official park data. Lawns, planted areas and sports fields were traced from 2022 LiDAR data, and some open ground along the river was filled in by hand to complete the picture.</li>
@@ -446,7 +446,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function title(p){return p.ADDRESS?nice(road(p.ADDRESS)):'Parcel '+esc(p.PARCELID)}
   function size(p){return p.ACRES>=.1?p.ACRES.toFixed(2)+' acres':num(p.SF)+' sf'}
   function search(){var q=$('#q').value.trim().toUpperCase(),el=$('#results');if(q.length<2){el.innerHTML='';return}
-    var w=q.split(/\s+/),hit=LOTS.filter(function(f){var p=f.properties,t=(p.ADDRESS+' '+road(p.ADDRESS||'')+' '+p.OWNER+' '+p.PARCELID).toUpperCase();return w.every(function(x){return t.indexOf(x)>=0})})
+    var w=q.split(/\s+/),hit=LOTS.filter(function(f){var p=f.properties,t=(p.ADDRESS+' '+road(p.ADDRESS||'')+' '+p.OWNER+' '+(p.OWNER_COUNTY||'')+' '+p.PARCELID).toUpperCase();return w.every(function(x){return t.indexOf(x)>=0})})
       .sort(function(a,b){return b.properties.SF-a.properties.SF});
     el.innerHTML=hit.slice(0,30).map(function(f){var p=f.properties;return '<button class="res" data-k="'+p.KEY+'"><b>'+title(p)+'</b><span class="meta">'+size(p)+' open'+(w.some(function(x){return (p.ADDRESS+' '+road(p.ADDRESS||'')+' '+p.PARCELID).toUpperCase().indexOf(x)<0})?' · '+nice(p.OWNER):'')+'</span></button>'}).join('')
       +(hit.length>30?'<p class="meta">Showing the 30 largest of '+num(hit.length)+'.</p>':hit.length?'':'<p class="meta">Nothing matches. Try a street name, owner or parcel number.</p>')}
