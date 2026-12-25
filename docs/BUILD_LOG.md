@@ -72,3 +72,6 @@ Owner request: combined sites can hold up to 10 lots (was 7). MAX_LOTS in index.
 
 ## v0.16 (Dec 24, 2026)
 Owner request: existing buildings on the 2D map and in add-lots mode are solid gray shapes (same gray as 3D), drawn under the lots, instead of outlines.
+
+## v0.17 (Dec 24, 2026)
+Owner request: removed Thurber Park (parcel VNP-PARK, 0.69 ac) from the sites. REMOVE in build_lots.py; the raw file is unchanged. 1,006 pieces.

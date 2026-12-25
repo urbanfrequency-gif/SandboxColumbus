@@ -15,6 +15,8 @@ z=json.load(open('data/downtown_district_simplified.json'))
 za=transform(T,Polygon(z['A'][0])).buffer(0); zb=unary_union([transform(T,Polygon(r)).buffer(0) for r in z['B']])
 dd=unary_union([za,zb]).buffer(5).buffer(-5)
 F=json.load(open('raw/developable_land_curated_2026-12-22.geojson'))['features']
+REMOVE={'VNP-PARK'}   # owner request: Thurber Park is an actual park, not a site
+F=[f for f in F if (f['properties']['PARCELID'] or '').strip() not in REMOVE]
 groups=collections.OrderedDict()
 for f in F:
     g=shape(f['geometry'])
