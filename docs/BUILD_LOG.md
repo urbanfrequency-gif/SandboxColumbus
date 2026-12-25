@@ -94,3 +94,6 @@ Owner request: highway lines switch on and off with parks and water; street and 
 
 ## v0.22 (Dec 25, 2026) Greener river banks
 Owner request: fill the white space along the river. Open ground up to 330 ft from the water, and gaps between riverside parks, is now green (about 57 acres, marked b=1 in land.geojson, not official parks; noted in About). It stops at streets, buildings and lots. Riverfront parks just south, Scioto Audubon and Dodge, are included too. BANK in build_land.py sets the depth.
+
+## v0.23 (Dec 25, 2026) Railroads
+Active tracks from OpenStreetMap (owner's QuickOSM railway=rail export, trimmed copy in raw/) drawn as thin lines with ties, on the same switch as parks, water and highways. Tracks within 48 ft of another are thinned to one line and tunnels are left out (SIDE in build_streets.py), so the number of tracks shown is not the real count.

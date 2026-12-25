@@ -1,7 +1,7 @@
-"""Builds data/streets.geojson: street name lines (k=st, n=name, r=rank 1 main, 2 mid, 3 side street, 4 alley), highways (k=hw lines, k=hn labels, n like I-70)
+"""Builds data/streets.geojson: street name lines (k=st, n=name, r=rank 1 main, 2 mid, 3 side street, 4 alley), highways (k=hw lines, k=hn labels, n like I-70), railroads (k=rl)
 and river bridges (k=br, shapes).
 Source: OpenStreetMap (ODbL, credit required), QuickOSM export of highway=* lines, trimmed to the fields used here."""
-import json,re,collections,numpy as np,shapely
+import json,re,collections,numpy as np,shapely,shapely.ops
 from pyproj import Transformer
 from shapely.geometry import shape,mapping
 from shapely.ops import linemerge
@@ -51,6 +51,27 @@ for n,G in sorted(hw.items()):
     for q in sorted(getattr(m,'geoms',[m]),key=lambda q:-q.length):
         out.append(({'k':'hw'},q.simplify(5)))
         if n and q.length>600 and not any(q.intersection(k.buffer(260)).length>.6*q.length for k in keep): keep.append(q); out.append(({'k':'hn','n':n},q.simplify(12)))
+# railroads: active tracks above ground. Tracks within SIDE ft of a longer one are dropped, so a bundle reads as one line
+SIDE=48; T=[ft(f).intersection(far) for f in load('raw/osm_rail_2026-12-25.geojson') if not f['properties'].get('tunnel') and f['properties'].get('service')!='crossover' and f['properties'].get('name')!='Mud Track']
+T=[q for g in T if not g.is_empty for q in getattr(g,'geoms',[g]) if q.length>1]; m=linemerge(T); keep=[]
+for q in sorted(getattr(m,'geoms',[m]),key=lambda q:-q.length):
+    if keep: q=q.difference(shapely.union_all(keep).buffer(SIDE))
+    for e in getattr(q,'geoms',[q]):
+        if e.length<220: continue
+        if keep:   # reach back to the track it branches from
+            u=shapely.union_all(keep); c=list(e.coords)
+            for i in (0,-1):
+                a=shapely.Point(c[i]); near_=shapely.ops.nearest_points(u,a)[0]
+                if a.distance(near_)>SIDE+2: continue
+                h=shapely.LineString(c); on=h.interpolate(140 if i==0 else h.length-140); d=np.array(a.coords[0])-np.array(on.coords[0]); d/=np.hypot(*d)
+                far_=u.intersection(shapely.Point(np.array(a.coords[0])+d*170).buffer(60))   # join at a gentle angle, as a real switch does
+                if far_.is_empty: continue
+                j=shapely.ops.nearest_points(far_,shapely.Point(np.array(a.coords[0])+d*170))[0].coords[0]
+                c.insert(0,j) if i==0 else c.append(j)
+            e=shapely.LineString(c)
+        keep.append(e)
+rail=linemerge(keep); out+=[({'k':'rl'},q.simplify(4)) for q in getattr(rail,'geoms',[rail])]
+print('rail miles',round(sum(q.length for q in T)/5280,1),'drawn',round(rail.length/5280,1))
 if br: out+=[({'k':'br'},q.simplify(1)) for q in getattr(shapely.union_all(br),'geoms',[shapely.union_all(br)])]
 json.dump({'type':'FeatureCollection','features':[{'type':'Feature','properties':p,'geometry':mapping(shapely.set_precision(tf(g,b),1e-6))} for p,g in out]},open('data/streets.geojson','w'),separators=(',',':'))
 print(collections.Counter(p.get('r',p['k']) for p,_ in out),{p['n'] for p,_ in out if p['k']=='hn'}); print('main',sorted({p['n'] for p,_ in out if p.get('r')==1})); print('mid',sorted({p['n'] for p,_ in out if p.get('r')==2}))
