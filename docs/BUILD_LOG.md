@@ -169,3 +169,6 @@ Map page redesign: owner picked the title bar from mockup 3 and the side sheet f
 - Phones: title bar on top, 2D/3D and Layers on the map, search in the bottom sheet.
 - Same fonts, black lines, cream and dark red as the homepage; About window restyled. One light look for the whole site (dark mode removed).
 - Phone panel has opacity .999 on purpose: fully solid, some browsers left a blank strip at the top of the map.
+
+### v0.31
+Homepage picture is now a live 3D map (owner request). Drag to move, right-drag to turn, click a red lot to open its site. The still picture shows first and stays as the backup. The mouse wheel scrolls the page and never zooms the map; touch screens need two fingers to move it, so one finger still scrolls. The map is removed when people leave the homepage (startLive / stopLive).
