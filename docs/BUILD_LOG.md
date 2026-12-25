@@ -97,3 +97,9 @@ Owner request: fill the white space along the river. Open ground up to 330 ft fr
 
 ## v0.23 (Dec 25, 2026) Railroads
 Active tracks from OpenStreetMap (owner's QuickOSM railway=rail export, trimmed copy in raw/) drawn as thin lines with ties, on the same switch as parks, water and highways. Tracks within 48 ft of another are thinned to one line and tunnels are left out (SIDE in build_streets.py), so the number of tracks shown is not the real count.
+
+## v0.24 (Dec 25, 2026) Homepage and About copy, efficiency 72.5%
+- Owner's UX notes: name is PROJECT: Sandbox; Features and "What you can do" buttons removed; new welcome and feature text; builder name and link added.
+- Homepage preview is a real small map with every layer (drag on a computer, click or tap opens the map). Base layers are shared with the main map (baseLayers, nameLayers, theme).
+- About rewritten with the owner's text. LiDAR credited to USGS 3DEP in About, the footer and the map credit. Removed the line saying a floor-area limit had not been ruled out: the owner read Chapter 3359 and found none.
+- Efficiency 82.5% to 72.5% (owner, midpoint of 70% to 75%). Average apartment follows: 1,000 x 72.5% = 725 sf, and starting rent 1,760 x 12 / 725 = $29.13. Default yearly rent stays the same ($21.12 per sf of building).
