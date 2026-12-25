@@ -118,3 +118,11 @@ Owner request: railroads put back as they were in v0.24 (the v0.25 trimming of d
 
 ### v0.25.2
 Owner request: removed two rail branches only: the tail across the river by the Crew stadium, and the Fort Hayes branch (CUT in build_streets.py).
+
+### v0.26
+Owner map notes 2.
+- Lawns, planted ground and fields around buildings, read from how brightly grass reflects the USGS LiDAR laser (scripts/lidar_grids.py, then scripts/build_ground.py; k=park, b=2 in land.geojson). They are grass on the ground on March 4, 2022 (flight date in the LiDAR), not official parks.
+- Both stadium fields filled: Huntington Park, and the open middle of the Crew stadium.
+- Simple road shapes (k=rd) with approximate widths from OpenStreetMap lane counts, running past the lots.
+- Two buildings the county file lacks, shapes and heights from LiDAR: National Veterans Memorial and Museum, and the Abbott warehouse on N Fifth St (scripts/missing_buildings.py --add, run after merge_lidar.py).
+- LiDAR also shows buildings on 501 W Broad, 550 W Broad, 397 W Broad, 260 Naghten, 551 W Town, 340 E Fulton and 225 N Sixth. The county file has none there, so they were likely torn down after March 2022. Not added. 40 N Grubb St is uncertain and not added.

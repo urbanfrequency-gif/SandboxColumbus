@@ -39,6 +39,19 @@ for n,G in sorted(L.items()):
         if q.length<150 or any(q.intersection(k.buffer(90)).length>.7*q.length for k in keep): continue
         keep.append(q)
     for q in keep: out.append(({'k':'st','n':n,'r':r},q.simplify(4)))
+# plain road shapes, by width in ft (k=rd, w): named public roads only, no parking aisles, driveways or alleys. They run past the lots so they leave the screen
+near=hull.buffer(5200); rd=collections.defaultdict(list)
+for f in load('raw/osm_streets_2026-12-25.geojson'):
+    p=f['properties']; h=p['highway']
+    if h not in('primary','secondary','tertiary','unclassified','residential','living_street','motorway_link','primary_link') or p.get('tunnel'): continue
+    if not p.get('name') and h!='motorway_link': continue
+    try: n_=int(p.get('lanes') or 2)
+    except ValueError: n_=2
+    g=ft(f).intersection(near); w=16 if h=='motorway_link' else 20 if h in('residential','living_street','unclassified') and n_<2 else min(60,n_*10+6)
+    w=min((16,26,36,46,60),key=lambda k:abs(k-w))
+    if not g.is_empty: rd[w]+=[q for q in getattr(g,'geoms',[g]) if q.length>1]
+for w,G in sorted(rd.items()):
+    m=linemerge(G).simplify(3); out.append(({'k':'rd','w':w},m))
 # highways: every lane group is drawn, one side carries the label; they run past the lots so they leave the screen
 hw=collections.defaultdict(list); far=hull.buffer(14000)
 for f in load('raw/osm_streets_2026-12-25.geojson'):

@@ -10,20 +10,20 @@
 /* Structure: Home, Map (2D with layers and search), Site (3D view of any lot with a test box). City settings live in CITIES so New York can be added later. */
 :root{
   --bg:#eef0f2; --land:#d7dce1; --land-line:#c6cdd4; --lot-prime:#e5675a; --lot-infill:#f0a79d; --lot-small:#f7d3ce;
-  --site:#c8102e; --site-line:#ffffff; --bldg:#aeb6bf; --park:#bcd8b4; --water:#a9cbe0; --road:#cfd5db; --rail:#8b96a1; --ink:#18202a; --muted:#5b6672; --panel:#ffffff; --line:#dfe4e9; --accent:#0b4f6c; --accent-ink:#ffffff;
+  --site:#c8102e; --site-line:#ffffff; --bldg:#aeb6bf; --park:#bcd8b4; --water:#a9cbe0; --road:#cfd5db; --road-edge:#c9d0d7; --road-in:#f8f9fa; --rail:#8b96a1; --ink:#18202a; --muted:#5b6672; --panel:#ffffff; --line:#dfe4e9; --accent:#0b4f6c; --accent-ink:#ffffff;
   --font-display:"Fraunces", Georgia, serif; --font-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#151a20; --land:#262e37; --land-line:#323c47; --lot-prime:#8a4a46; --lot-infill:#5d3a3a; --lot-small:#43302f;
-    --site:#ff4d62; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
+    --site:#ff4d62; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --road-edge:#36414c; --road-in:#1e252d; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#151a20; --land:#262e37; --land-line:#323c47; --lot-prime:#8a4a46; --lot-infill:#5d3a3a; --lot-small:#43302f;
-  --site:#ff4d62; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
+  --site:#ff4d62; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --road-edge:#36414c; --road-in:#1e252d; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
   color-scheme:dark;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -185,7 +185,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   <label><span class="sw" style="background:linear-gradient(135deg,var(--park) 50%,var(--water) 50%)"></span><input type="checkbox" checked id="lyL"> Parks, water, highways and rail</label>
   <label><span class="sw" style="background:none;font:700 11px/16px inherit;text-align:center">A</span><input type="checkbox" checked id="lyN"> Street and highway names</label>
   <label class="off"><span class="sw" style="background:none"></span><input type="checkbox" disabled> Neighborhood overlay<span class="sub2">coming</span></label>
-  <p class="legend-note">Colors show the size of each open piece. Gaps are streets, or buildings when that layer is off. Parks, water, streets and rail © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+  <p class="legend-note">Colors show the size of each open piece. Gaps are streets, or buildings when that layer is off. Green areas include lawns and fields, not only parks. Parks, water, streets and rail © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
 </div>
 
 <aside id="panel" aria-label="Site panel" hidden>
@@ -238,7 +238,8 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
       <li><b>Open land:</b> The part of each parcel that is clear of larger buildings. Where a building takes up part of a lot, only the unbuilt portion is shown. Small structures, up to about 1,000 sf, are treated as removable and counted as open land. A few lots are shown whole by choice, notably in the Arena District, as if their buildings were torn down. The sites were picked by hand from county records using QGIS.</li>
       <li><b>Owners, sales and land values:</b> Come from Franklin County Auditor records, December 2026.</li>
       <li><b>Buildings:</b> Use county footprints and roof heights. Buildings above 100 ft are recorded using 2022 LiDAR data, so newer changes may be missing. LiDAR credit: <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS 3D Elevation Program</a> (3DEP), Ohio Statewide Phase 3.</li>
-      <li><b>Parks, water, streets and railroads:</b> Sourced from © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, December 2026.</li>
+      <li><b>Parks, water, streets and railroads:</b> Sourced from © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, December 2026. Road widths are approximate.</li>
+      <li><b>Other green space:</b> Not all green on the map is a park. Lawns, planted areas and sports fields come from 2022 LiDAR data, and some open ground along the river was filled in by hand.</li>
     </ul>
     <h3>Calculations</h3>
     <div id="meth" class="src">Loading…</div>
@@ -345,7 +346,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function applyTheme(){[map,mini].forEach(function(m){if(m&&m.getLayer('lotS'))theme(m)})}
   function theme(m){
     m.listImages().forEach(function(id){if(/^(st|hw):/.test(id)){m.removeImage(id);nameImage(m,id)}});
-    [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['park','fill-color','--park'],['water','fill-color','--water'],['bridge','fill-color','--bg'],['hwy','line-color','--road'],['rail','line-color','--rail'],['ties','line-color','--rail'],['bldgO','fill-color','--bldg'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site'],['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
+    [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['park','fill-color','--park'],['water','fill-color','--water'],['bridge','fill-color','--bg'],['roadE','line-color','--road-edge'],['roadI','line-color','--road-in'],['hwy','line-color','--road'],['rail','line-color','--rail'],['ties','line-color','--rail'],['bldgO','fill-color','--bldg'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site'],['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
       .forEach(function(x){if(m.getLayer(x[0]))m.setPaintProperty(x[0],x[1],css(x[2]))})}
   function refilter(){[['lotP','prime'],['lotI','infill'],['lotS','small']].forEach(function(x){
     var f=['all',['==',['get','TIER'],x[1]]];map.setFilter(x[0],f)})}
@@ -529,6 +530,9 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function baseLayers(m,b,land,streets){
     m.addSource('land',{type:'geojson',data:land});['park','water'].forEach(function(k){m.addLayer({id:k,type:'fill',source:'land',filter:['==',['get','k'],k],paint:{}})});
     m.addSource('streets',{type:'geojson',data:streets});m.addLayer({id:'bridge',type:'fill',source:'streets',filter:['==',['get','k'],'br'],paint:{}});
+    /* Roads: real width in feet, drawn as an outline with a lighter middle so they stay quiet under the lots. */
+    var ft=function(add,z){return ['interpolate',['exponential',2],['zoom'],10,['+',add,['*',['get','w'],.0052]],18,['+',add,['*',['get','w'],1.33]]]};
+    [['roadE',1.6],['roadI',0]].forEach(function(x){m.addLayer({id:x[0],type:'line',source:'streets',filter:['==',['get','k'],'rd'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-width':ft(x[1])}})});
     m.addLayer({id:'hwy',type:'line',source:'streets',filter:['==',['get','k'],'hw'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-width':['interpolate',['exponential',2],['zoom'],11,1.4,14,3.5,16,11,18,44]}});
     m.addLayer({id:'rail',type:'line',source:'streets',filter:['==',['get','k'],'rl'],paint:{'line-width':['interpolate',['linear'],['zoom'],11,.7,14,1,17,1.8]}});
     m.addLayer({id:'ties',type:'line',source:'streets',minzoom:12.4,filter:['==',['get','k'],'rl'],paint:{'line-width':['interpolate',['linear'],['zoom'],12.4,3,14,5,17,9],'line-dasharray':['step',['zoom'],['literal',[.35,2]],14,['literal',[.25,1.6]],16,['literal',[.2,1.5]]]}});
@@ -561,7 +565,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
       if(h.length)go(h[0].properties.KEY)});
     [['#lyP','lotP'],['#lyI','lotI'],['#lyS','lotS']].forEach(function(x){$(x[0]).addEventListener('change',function(e){vis(x[1],e.target.checked)})});
     $('#lyN').addEventListener('change',function(e){names=e.target.checked;showNames()});
-    $('#lyL').addEventListener('change',function(e){vis('park',e.target.checked);['water','hwy','rail','ties'].forEach(function(l){vis(l,e.target.checked)})});
+    $('#lyL').addEventListener('change',function(e){vis('park',e.target.checked);['water','roadE','roadI','hwy','rail','ties'].forEach(function(l){vis(l,e.target.checked)})});
     $('#lyB').addEventListener('change',function(e){bOutline=e.target.checked;if(view!=='home')showBuildings()});
     $('#dimBtn').addEventListener('click',flip);ready=true;route()}
 
