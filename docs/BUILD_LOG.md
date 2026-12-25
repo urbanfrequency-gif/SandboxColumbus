@@ -55,3 +55,8 @@ data/fill_lots.json lists parcels shown at full outline as if their building wer
 
 ### LiDAR test, Dec 24, 2026 (not on the map yet)
 scripts/lidar_buildings.py splits buildings into height sections from USGS 3DEP LiDAR (OH_StatewideP3_5_B21, flown Feb to Dec 2022). Tested on tile BS18270715 (Broad and High): 17 buildings became 118 sections. Buildings where LiDAR and county heights differ by over 30 ft stay on county data. docs/lidar_tiles_downtown.txt lists the 108 tiles for the whole map, about 3 GB.
+
+## v0.13 (Dec 24, 2026) Real shapes for tall buildings
+114 of the 131 map buildings 100 ft and up now show setbacks, podiums and tapered tops from LiDAR (1,005 sections). The rest stay simple boxes: 12 footprints where LiDAR and county heights differ by over 30 ft, 2 with no clean match on the map (2735, 2848), others not processed. buildings.geojson went from 1.3 to 1.9 MB (224 to 319 KB compressed).
+Rerun: download the tiles from tile_urls() (47 tiles, 1.3 GB), run scripts/lidar_buildings.py (about 13 min), then scripts/merge_lidar.py once on the simple footprints (from commit b3025d6).
+To check: footprint 3708 (near Nationwide and High) is 639 ft in county data, 485 ft in LiDAR.

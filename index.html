@@ -232,6 +232,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
       <li><b>Open land</b> is the part of each parcel that is clear of larger buildings. Sizes are measured from the shapes. Where a building takes up part of a lot, only the clear side is shown, cut with a straight line. Small structures, up to about 1,000 sf, are treated as removable and counted as open land. A few lots are shown whole by choice, as if their building were torn down. Their cards say so. The sites were picked by hand from county records. Some are garages or small leftover strips, so not every piece can be built on by itself.</li>
       <li>Neighboring lots stay separate unless you combine them yourself with Add lots.</li>
       <li><b>Owners, sales and land values</b> come from Franklin County Auditor records, December 2026.</li>
+      <li><b>Buildings</b> use county footprints and roof heights. Most of those 100 ft and taller are shaped from USGS LiDAR flown in 2022, so newer changes may be missing.</li>
     </ul>
     <h3>How the numbers work</h3>
     <div id="meth" class="src">Loading…</div>
@@ -254,7 +255,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   /* To add a city later: add an entry with active:true and a dataPath folder holding the same four files. */
   var CITIES={
     columbus:{name:'Columbus',active:true,dataPath:'data/',center:[-83.0025,39.9635],zoom:13.6,area:'Downtown Columbus',
-      source:'Franklin County Auditor, City of Columbus',
+      source:'Franklin County Auditor, City of Columbus, USGS',
       about:'Sandbox Columbus maps open land with redevelopment potential in and around downtown Columbus and lets you test how much building could fit on it.'},
     newyork:{name:'New York',active:false}
   };
