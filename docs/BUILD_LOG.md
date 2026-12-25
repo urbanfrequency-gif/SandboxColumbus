@@ -75,3 +75,6 @@ Owner request: existing buildings on the 2D map and in add-lots mode are solid g
 
 ## v0.17 (Dec 24, 2026)
 Owner request: removed Thurber Park (parcel VNP-PARK, 0.69 ac) from the sites. REMOVE in build_lots.py; the raw file is unchanged. 1,006 pieces.
+
+## v0.18 (Dec 24, 2026) Parks and river
+Parks and water from OpenStreetMap (owner's QuickOSM exports in raw/) as the bottom layer, in 2D and 3D, with a Layers checkbox (on by default), dark-mode colors and the required credit. scripts/build_land.py makes data/land.geojson. Confluence Park comes from the county parcel. Bridges are not drawn.

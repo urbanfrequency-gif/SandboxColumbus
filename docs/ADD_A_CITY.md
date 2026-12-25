@@ -7,6 +7,7 @@ The page is one file, `index.html`. Each city needs a data folder and a `CITIES`
 |---|---|
 | `lots.geojson` | One feature per open piece. KEY, PARCELID, ADDRESS, OWNER, SF, ACRES, PARCEL_ACRES, CLASS, CONDO, UNITS, SALEDATE, SALEPRICE, LAND, TIER (prime 0.5+ ac, infill 0.1+, small), DD, PZ, MINF |
 | `buildings.geojson` | Footprints with `h` = roof height in meters |
+| `land.geojson` | Optional look, required file: `k` = `park` or `water` (scripts/build_land.py); use an empty FeatureCollection if there is none |
 | `neighbors.json` | `nb`: indexes of pieces touching or within 25 ft. `over`: overlapping pairs that can't be combined |
 | `assumptions.json` | efficiency, unit_sf, rent_psf_yr, rent_sources, zoning_sources |
 
