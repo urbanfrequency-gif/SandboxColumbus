@@ -115,3 +115,6 @@ Active tracks from OpenStreetMap (owner's QuickOSM railway=rail export, trimmed 
 
 ### v0.25.1
 Owner request: railroads put back as they were in v0.24 (the v0.25 trimming of dead ends, spurs and tunnels is undone).
+
+### v0.25.2
+Owner request: removed two rail branches only: the tail across the river by the Crew stadium, and the Fort Hayes branch (CUT in build_streets.py).
