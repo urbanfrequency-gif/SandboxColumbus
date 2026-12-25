@@ -82,3 +82,6 @@ The export has a gap in the Scioto south of downtown; build_land.py joins the en
 
 ## v0.19 (Dec 24, 2026)
 Owner request: Existing buildings layer is on when the map opens.
+
+## v0.20 (Dec 24, 2026) Map stays near downtown
+Owner request: people could drag or zoom far past the lots. Zoom-out now stops at about the full map (closer in 3D) and dragging is held to the lots area; see hold() and limit() in index.html. Limits come from the lots' extent, so they work for any city. Max tilt 62 degrees (was 70).

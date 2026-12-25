@@ -269,7 +269,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   var RENT_MIN=15, RENT_MAX=48;
 
   var map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')||'#eef0f2'}}]},
-    center:C.center,zoom:C.zoom,minZoom:11,maxZoom:20,maxPitch:70,attributionControl:false,dragRotate:false,pitchWithRotate:true});
+    center:C.center,zoom:C.zoom,minZoom:11,maxZoom:20,maxPitch:62,attributionControl:false,dragRotate:false,pitchWithRotate:true});
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');
   map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Data: '+C.source}));
@@ -302,8 +302,27 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
 
   /* ---------- Camera ---------- */
   function pad(){return isDesk()?{top:80,bottom:40,left:420,right:40}:{top:84,bottom:Math.min($('#panel').offsetHeight,innerHeight*.6)+(view==='site'?55:14),left:20,right:20}}
-  function fitAll(anim){map.fitBounds(bounds,{padding:pad(),duration:anim?700:0,pitch:0,bearing:0})}
-  function fitLot(f,flat){var b=bbox(f.geometry);if(flat){map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:17,duration:700,pitch:0,bearing:0});return}
+  /* Keeps people near the lots. Zoomed out, the lots fill the view and it barely moves; zoomed in, any lot can sit mid-screen.
+     Our own camera moves are free; only drags, pinches and scrolls are held back. */
+  var auto=false, rest=null;
+  function baseZoom(){return map.cameraForBounds(bounds,{padding:isDesk()?pad():{top:84,bottom:170,left:20,right:20},pitch:0,bearing:0}).zoom}
+  function shift(c){var p=pad(),k=360/(512*Math.pow(2,c.zoom)),ky=k*Math.cos(c.center.lat*Math.PI/180),a=c.bearing*Math.PI/180,
+    x=(p.left-p.right)/2,y=(p.top-p.bottom)/2/Math.cos(c.pitch*Math.PI/180);
+    return [(x*Math.cos(a)-y*Math.sin(a))*k,-(x*Math.sin(a)+y*Math.cos(a))*ky,k,ky,p]}
+  function hold(c){if(auto||!bounds||view==='home')return {};
+    var s=shift(c),p=s[4],el=map.getContainer(),n=view==='site'&&!adding?3.5:2.5,t=.85*Math.max(0,Math.min(1,(baseZ+n-c.zoom)/n)),a=c.bearing*Math.PI/180,
+      w=(el.clientWidth-p.left-p.right)/2,h=(el.clientHeight-p.top-p.bottom)/2/Math.cos(c.pitch*Math.PI/180),co=Math.abs(Math.cos(a)),si=Math.abs(Math.sin(a)),
+      half=[(w*co+h*si)*s[2]*t,(w*si+h*co)*s[3]*t],at=[c.center.lng+s[0],c.center.lat+s[1]],
+      out=at.map(function(v,i){var lo=bounds[0][i]+half[i],hi=bounds[1][i]-half[i];if(lo>hi)lo=hi=(lo+hi)/2;if(rest){lo=Math.min(lo,rest[i]);hi=Math.max(hi,rest[i])}return Math.max(lo,Math.min(hi,v))});
+    return {center:new maplibregl.LngLat(out[0]-s[0],out[1]-s[1])}}
+  var baseZ=C.zoom;
+  function free(){auto=true;map.setMinZoom(10)}
+  function limit(){if(!bounds)return;baseZ=baseZoom();var c={center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()},s=shift(c);
+    rest=[c.center.lng+s[0],c.center.lat+s[1]];auto=false;map.setMinZoom(Math.min(c.zoom,view==='site'&&!adding?baseZ+(isDesk()?1.1:1.6):baseZ-.1))}
+  map.on('moveend',function(){if(auto)limit()});map.on('resize',function(){if(!auto&&view!=='home')limit()});
+  map.transformCameraUpdate=hold;
+  function fitAll(anim){free();map.fitBounds(bounds,{padding:pad(),duration:anim?700:0,pitch:0,bearing:0})}
+  function fitLot(f,flat){free();var b=bbox(f.geometry);if(flat){map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:17,duration:700,pitch:0,bearing:0});return}
     map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:cur.properties.SF<20000?16.6:17.2,duration:900,pitch:cur.properties.SF<20000?48:56,bearing:map.getPitch()>20?map.getBearing():-25})}
   function rotation(on){if(on){map.dragRotate.enable();map.touchZoomRotate.enableRotation()}else{map.dragRotate.disable();map.touchZoomRotate.disableRotation()}}
 
