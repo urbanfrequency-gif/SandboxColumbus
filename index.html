@@ -51,7 +51,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .ctas{display:flex;gap:10px;flex-wrap:wrap}
 .btn{border-radius:12px;padding:12px 18px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--panel);min-height:46px}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.mini{background:var(--land);border:1px solid var(--line);border-radius:18px;overflow:hidden;aspect-ratio:4/3;position:relative}
+.mini{background:var(--land);border:2px solid var(--ink);border-radius:18px;overflow:hidden;aspect-ratio:4/3;position:relative}
 #mini{position:absolute;inset:0;cursor:pointer}
 #mini .maplibregl-canvas{cursor:pointer}
 #mini .maplibregl-canvas:active{cursor:grabbing}
@@ -70,6 +70,15 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
 }
 
 /* ---------- Map chrome ---------- */
+#map .maplibregl-ctrl-bottom-right,#map .maplibregl-ctrl-bottom-left{bottom:var(--sheet,0px)}
+#map .maplibregl-ctrl-group{background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:10px;overflow:hidden}
+#map .maplibregl-ctrl-group button{width:36px;height:36px;color:var(--ink)}
+#map .maplibregl-ctrl-group button+button{border-top:1px solid var(--line)}
+#map .north{display:grid;place-items:center;height:42px!important}
+#map .maplibregl-ctrl-scale{background:none;border:2px solid var(--ink);border-top:0;color:var(--ink);font:600 11px/1.3 var(--font-body);padding:0 5px 1px;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+@media (min-width:820px){#map .maplibregl-ctrl-bottom-left{left:384px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #map .maplibregl-ctrl-zoom-in span,:root:not([data-theme="light"]) #map .maplibregl-ctrl-zoom-out span{filter:invert(1)}}
+:root[data-theme="dark"] #map .maplibregl-ctrl-zoom-in span,:root[data-theme="dark"] #map .maplibregl-ctrl-zoom-out span{filter:invert(1)}
 .top{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:5}
 .brand{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px 8px;box-shadow:0 2px 10px rgba(0,0,0,.12);text-align:left}
 .brand h1{margin:0;font-family:var(--font-display);font-size:18px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
@@ -278,8 +287,16 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   var map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')||'#eef0f2'}}]},
     center:C.center,zoom:C.zoom,minZoom:11,maxZoom:20,maxPitch:62,attributionControl:false,dragRotate:false,pitchWithRotate:true});
   map.touchZoomRotate.disableRotation();
+  /* Bottom right, from the bottom up: info, zoom, north arrow. Scale bar at the bottom left of the map. */
+  map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Data: '+C.source}),'bottom-right');
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'bottom-right');
-  map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Data: '+C.source}));
+  map.addControl({onAdd:function(m){var d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group';
+    d.innerHTML='<button type="button" class="north" title="Turn the map to true north" aria-label="Turn the map to true north"><svg viewBox="0 0 24 30" width="22" height="28" aria-hidden="true"><text x="12" y="8.5" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">N</text><path d="M12 11 18 28 12 24Z" fill="currentColor"/><path d="M12 11 6 28 12 24Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>';
+    var b=d.firstChild,turn=function(){b.firstChild.style.transform='rotate('+(-m.getBearing())+'deg)'};
+    b.addEventListener('click',function(){m.easeTo({bearing:0,duration:500})});m.on('rotate',turn);turn();return d},onRemove:function(){}},'bottom-right');
+  map.addControl(new maplibregl.ScaleControl({unit:'imperial',maxWidth:110}),'bottom-left');
+  if(!isDesk())setTimeout(function(){var a=document.querySelector('#map .maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}},0);
+  new ResizeObserver(function(){document.documentElement.style.setProperty('--sheet',isDesk()?'0px':$('#panel').offsetHeight+'px')}).observe($('#panel'));
 
   /* ---------- Geometry ---------- */
   function polys(g){return g.type==='Polygon'?[g.coordinates]:g.coordinates}
@@ -578,7 +595,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   .then(function(d){LOTS=d[0].features;AS=d[1];rent=AS.rent_psf_yr;var b=[1e9,1e9,-1e9,-1e9];
     NB=d[3].nb;LOTS.forEach(function(f,i){IDX[f.properties.KEY]=i});d[3].over.forEach(function(o){var a=LOTS[o[0]].properties.KEY,b=LOTS[o[1]].properties.KEY;OVER[a+'|'+b]=OVER[b+'|'+a]=1});
     LOTS.forEach(function(f){BY[f.properties.KEY]=f;var q=bbox(f.geometry);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
-    bounds=[[b[0],b[1]],[b[2],b[3]]];$('#aboutLede').textContent=C.about;$('#hint').textContent='Tap any colored piece to test a building on it. '+num(LOTS.length)+' pieces of open land.';
+    bounds=[[b[0],b[1]],[b[2],b[3]]];$('#aboutLede').textContent=C.about;$('#hint').textContent='Tap any colored piece to test a building on it.';
     renderMeth();miniData=[d[6],d[4],d[5]];drawMini.apply(null,miniData);
     if(map.loaded())setup(d[2],d[4],d[5],d[6]);else map.once('load',function(){setup(d[2],d[4],d[5],d[6])})
   }).catch(function(e){$('#hint').textContent='The map data did not load ('+e.message+'). Refresh to try again.'});

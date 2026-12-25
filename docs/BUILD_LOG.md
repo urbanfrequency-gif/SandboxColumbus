@@ -151,3 +151,6 @@ Owner request: the southeast highway corner is back to how it was in v0.27.1 (th
 
 ### v0.27.5
 Owner request: no grass in the highways. scripts/clear_highway_green.py (run after build_land.py and build_ground.py) removes about 25 acres of shaded green between lanes, in ramps and on verges. Official parks unchanged.
+
+### v0.28
+North arrow (click for true north), then zoom, then info at the bottom right; scale bar in feet at the bottom left; both ride above the phone panel. Lot count line removed. Homepage map has a black outline.
