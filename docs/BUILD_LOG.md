@@ -112,3 +112,6 @@ Active tracks from OpenStreetMap (owner's QuickOSM railway=rail export, trimmed 
 - scripts/skybridges.py lifts 9 skybridges off the street (base height `b`), starting with S 6th St south of State St. Run it after merge_lidar.py and build_streets.py.
 - Railroads: loose ends are cut back to the nearest junction, spurs left out, short tunnels included so lines join.
 - Phones: the panel drags down to a small tab, back up, or to nearly full height; tapping the handle shrinks or restores it.
+
+### v0.25.1
+Owner request: railroads put back as they were in v0.24 (the v0.25 trimming of dead ends, spurs and tunnels is undone).
