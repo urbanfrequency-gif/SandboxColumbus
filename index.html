@@ -10,20 +10,20 @@
 /* Structure: Home, Map (2D with layers and search), Site (3D view of any lot with a test box). City settings live in CITIES so New York can be added later. */
 :root{
   --bg:#eef0f2; --land:#d7dce1; --land-line:#c6cdd4; --lot-prime:#e5675a; --lot-infill:#f0a79d; --lot-small:#f7d3ce;
-  --site:#8c0b5b; --site3:#5a073b; --site-line:#ffffff; --bldg:#aeb6bf; --park:#bcd8b4; --water:#a9cbe0; --road:#cfd5db; --road-edge:#c9d0d7; --road-in:#f8f9fa; --rail:#8b96a1; --ink:#18202a; --muted:#5b6672; --panel:#ffffff; --line:#dfe4e9; --accent:#0b4f6c; --accent-ink:#ffffff;
+  --site:#c8102e; --site-line:#ffffff; --bldg:#aeb6bf; --park:#bcd8b4; --water:#a9cbe0; --road:#cfd5db; --road-edge:#c9d0d7; --road-in:#f8f9fa; --rail:#8b96a1; --ink:#18202a; --muted:#5b6672; --panel:#ffffff; --line:#dfe4e9; --accent:#0b4f6c; --accent-ink:#ffffff;
   --font-display:"Fraunces", Georgia, serif; --font-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#151a20; --land:#262e37; --land-line:#323c47; --lot-prime:#8a4a46; --lot-infill:#5d3a3a; --lot-small:#43302f;
-    --site:#c9408f; --site3:#74094b; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --road-edge:#36414c; --road-in:#1e252d; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
+    --site:#ff4d62; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --road-edge:#36414c; --road-in:#1e252d; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#151a20; --land:#262e37; --land-line:#323c47; --lot-prime:#8a4a46; --lot-infill:#5d3a3a; --lot-small:#43302f;
-  --site:#c9408f; --site3:#74094b; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --road-edge:#36414c; --road-in:#1e252d; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
+  --site:#ff4d62; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --road-edge:#36414c; --road-in:#1e252d; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
   color-scheme:dark;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -36,38 +36,34 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 [hidden]{display:none!important}
 
 /* ---------- Home ---------- */
-#home{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:calc(14px + env(safe-area-inset-top)) 0 10px}
-.nav .logo{font-family:var(--font-display);font-weight:600;font-size:20px;margin-right:auto;letter-spacing:-.01em}
-.pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;min-height:38px}
-.pill[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pill[disabled]{color:var(--muted);cursor:not-allowed}
-.pill small{font-weight:500;font-size:11px;margin-left:6px;color:var(--muted)}
-.hero{display:grid;gap:22px;padding:22px 0 30px;align-items:center}
-.hero h1{font-family:var(--font-display);font-weight:600;font-size:clamp(34px,9vw,52px);line-height:1.02;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-.hero h1 small{display:block;font-size:.5em;letter-spacing:0;margin-bottom:6px}
-.hero p.lede{font-size:17px;max-width:46ch;margin:0 0 18px;color:var(--ink)}
-.ctas{display:flex;gap:10px;flex-wrap:wrap}
-.btn{border-radius:12px;padding:12px 18px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--panel);min-height:46px}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.mini{background:var(--land);border:2px solid var(--ink);border-radius:18px;overflow:hidden;aspect-ratio:4/3;position:relative}
-#mini{position:absolute;inset:0;cursor:pointer}
-#mini .maplibregl-canvas{cursor:pointer}
-#mini .maplibregl-canvas:active{cursor:grabbing}
-.mini .cap{pointer-events:none;position:absolute;left:12px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;color:var(--muted)}
-h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30px 0 12px}
-.feats{display:grid;gap:12px;grid-template-columns:1fr}
-.feat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.feat h3{margin:0 0 4px;font-size:16px}
-.feat p{margin:0;color:var(--muted);font-size:14px}
-.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-bottom:8px;border:1px solid var(--accent);color:var(--accent)}
-.tag.soon{border-color:var(--line);color:var(--muted)}
-.foot{padding:30px 0 calc(40px + env(safe-area-inset-bottom));color:var(--muted);font-size:13px}
-@media (min-width:760px){
-  .hero{grid-template-columns:1.05fr 1fr;padding:44px 0 44px}
-  .feats{grid-template-columns:repeat(3,1fr)}
-}
+/* Its own colors, the same in light and dark mode. Red is a darker shade of the lots on the map. */
+#home{--cream:#fffdfa;--black:#282727;--gray:#5f5c5b;--red:#a32c20;position:fixed;inset:0;z-index:30;background:var(--cream);color:var(--black);color-scheme:light;overflow-y:auto;overscroll-behavior:contain;
+  font-family:"Instrument Sans",system-ui,sans-serif;font-size:17px;line-height:1.5}
+#home a,#home .txt{color:var(--red)}
+#home a:hover,#home .txt:hover{color:var(--black)}
+#home :focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#home h1,#home h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+.wrap{max-width:1440px;margin:0 auto;padding:calc(clamp(12px,1.9vw,24px) + env(safe-area-inset-top)) clamp(12px,1.9vw,24px) calc(40px + env(safe-area-inset-bottom))}
+.view{position:relative;border:3px solid var(--black)}
+.view .pic{display:block;width:100%;padding:0;border:0;background:#eef0f2}
+.view img{display:block;width:100%;height:clamp(320px,min(62vw,78vh),800px);object-fit:cover;object-position:55% 40%}
+.cities{position:absolute;top:0;right:0;display:flex;align-items:center;gap:20px;padding:6px 18px 10px;background:var(--cream);border:solid var(--black);border-width:0 0 3px 3px;font-size:15px}
+.cities b{font-weight:600;padding:8px 4px 6px;border-bottom:3px solid var(--red)}
+.cities span{color:var(--gray)}
+.card{position:relative;box-sizing:border-box;max-width:690px;margin-top:clamp(-270px,calc((560px - 100vw)*.38),-3px);margin-left:clamp(0px,calc((100vw - 560px)*.07),48px);padding:clamp(22px,3vw,36px);background:var(--cream);border:3px solid var(--black)}
+.card .hi{margin:0;font-size:20px}
+.card h1{margin:0 0 14px;line-height:1;letter-spacing:-.015em;font-size:clamp(44px,6.4vw,82px)}
+.card .lede{margin:0 0 22px;font-size:19px;max-width:32em}
+.go{min-height:54px;padding:0 28px;border:0;background:var(--red);color:var(--cream);font-weight:600;font-size:18px}
+.go:hover{background:var(--black)}
+.feats{padding:clamp(36px,5vw,64px) clamp(8px,3.7vw,48px) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px 44px}
+.feats div{border-top:3px solid var(--black);padding-top:14px}
+.feats h2{margin:0 0 8px;font-size:32px;line-height:1.1}
+.feats p{margin:0}
+.foot{margin:clamp(36px,4vw,52px) clamp(8px,3.7vw,48px) 0;font-size:14px;color:var(--gray)}
+.foot p{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px 28px}
+.foot p.data{display:block}
+.txt{padding:0;border:0;background:none;text-decoration:underline}
 
 /* ---------- Map chrome ---------- */
 #map .maplibregl-ctrl-bottom-right,#map .maplibregl-ctrl-bottom-left{bottom:var(--sheet,0px)}
@@ -173,7 +169,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600&family=Instrument+Serif&family=Public+Sans:wght@400;500;600&display=swap">
 </head>
 <body>
 <div id="map" role="application" aria-label="Map of redevelopment sites"></div>
@@ -212,29 +208,25 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
 
 <main id="home">
   <div class="wrap">
-    <nav class="nav" aria-label="City">
-      <span class="logo">PROJECT: Sandbox</span>
-      <span id="cityPills" style="display:contents"></span>
-    </nav>
-    <section class="hero">
-      <div>
-        <h1><small>Welcome to</small> PROJECT: Sandbox</h1>
-        <p class="lede">See open land in a given city and test what can be built on it. Set the height and watch the size and rent change.</p>
-        <div class="ctas">
-          <button class="btn primary" id="openMap">Open the Columbus map</button>
-        </div>
-      </div>
-      <div class="mini"><div id="mini" aria-label="Preview map of downtown Columbus. Click to open the full map."></div><span class="cap">Downtown Columbus</span></div>
+    <div class="view">
+      <button class="pic" id="homePic" aria-label="Open the Columbus map"><img src="img/home-3d.jpg" srcset="img/home-3d-small.jpg 1000w, img/home-3d.jpg 2000w" sizes="(max-width:600px) 130vw, 100vw" width="2000" height="1250" alt="3D view of downtown Columbus with open land in red"></button>
+      <nav class="cities" id="cityPills" aria-label="City"></nav>
+    </div>
+    <section class="card">
+      <p class="hi">Welcome to</p>
+      <h1>PROJECT: Sandbox</h1>
+      <p class="lede">See open land in a given city and test what can be built on it. Set the height and watch the size and rent change.</p>
+      <button class="go" id="openMap">Open the Columbus map</button>
     </section>
-    <section id="features">
-      <h2 class="sec">Features</h2>
-      <div class="feats">
-        <div class="feat"><h3>Find a Site</h3><p>A top-down map of open land, parking and underutilized sites picked for their redevelopment potential. Search by address, owner or parcel number.</p></div>
-        <div class="feat"><h3>Test Development Potential</h3><p>Pick any site and drag the height and lot coverage. Combine neighboring lots and set your own rent per SF. The building size and yearly rent update together.</p></div>
-        <div class="feat"><h3>See How it Fits</h3><p>Existing buildings stand around your building at their recorded heights.</p></div>
-      </div>
+    <section class="feats" id="features" aria-label="Features">
+      <div><h2>Find a Site</h2><p>A top-down map of open land, parking and underutilized sites picked for their redevelopment potential. Search by address, owner or parcel number.</p></div>
+      <div><h2>Test Development Potential</h2><p>Pick any site and drag the height and lot coverage. Combine neighboring lots and set your own rent per SF. The building size and yearly rent update together.</p></div>
+      <div><h2>See How it Fits</h2><p>Existing buildings stand around your building at their recorded heights.</p></div>
     </section>
-    <p class="foot">Planning tool, not an appraisal. Data: Franklin County Auditor GIS, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, LiDAR from the <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS 3D Elevation Program</a>. Built by <a href="https://www.linkedin.com/in/cybil-bailey/" target="_blank" rel="noopener">Cybil Bailey</a>. <button class="pill" id="aboutBtn2" style="margin-left:6px">About and methodology</button></p>
+    <footer class="foot">
+      <p><span>Built by <a href="https://www.linkedin.com/in/cybil-bailey/" target="_blank" rel="noopener">Cybil Bailey</a></span><button class="txt" id="aboutBtn2">About and methodology</button><span>Planning tool, not an appraisal.</span></p>
+      <p class="data">Data: Franklin County Auditor GIS, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, LiDAR from the <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">USGS 3D Elevation Program</a>.</p>
+    </footer>
   </div>
 </main>
 
@@ -362,25 +354,16 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     x.lineWidth=3.5*k;x.strokeStyle=css('--bg');x.strokeText(n,4*k,9*k);x.fillStyle=css('--ink');x.globalAlpha=.85;x.fillText(n,4*k,9*k);
     m.addImage(id,x.getImageData(0,0,c.width,c.height),{pixelRatio:k})}
   function showNames(){NAMES.forEach(function(l,i){vis(l,names&&(!is3()||i<3))})}
-  function applyTheme(){[map,mini].forEach(function(m){if(m&&m.getLayer('lotS'))theme(m)})}
+  function applyTheme(){if(map.getLayer('lotS'))theme(map)}
   function theme(m){
     m.listImages().forEach(function(id){if(/^(st|hw):/.test(id)){m.removeImage(id);nameImage(m,id)}});
-    [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['park','fill-color','--park'],['water','fill-color','--water'],['bridge','fill-color','--bg'],['roadE','line-color','--road-edge'],['roadI','line-color','--road-in'],['hwy','line-color','--road'],['rail','line-color','--rail'],['ties','line-color','--rail'],['bldgO','fill-color','--bldg'],['bldgX','fill-color','--bldg'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site3']   /* darker than --site: the 3D lighting brightens it back to the brand purple */,['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
+    [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['park','fill-color','--park'],['water','fill-color','--water'],['bridge','fill-color','--bg'],['roadE','line-color','--road-edge'],['roadI','line-color','--road-in'],['hwy','line-color','--road'],['rail','line-color','--rail'],['ties','line-color','--rail'],['bldgO','fill-color','--bldg'],['bldgX','fill-color','--bldg'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site'],['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
       .forEach(function(x){if(m.getLayer(x[0]))m.setPaintProperty(x[0],x[1],css(x[2]))})}
   function refilter(){[['lotP','prime'],['lotI','infill'],['lotS','small']].forEach(function(x){
     var f=['all',['==',['get','TIER'],x[1]]];map.setFilter(x[0],f)})}
 
   /* ---------- Home ---------- */
-  $('#cityPills').innerHTML=Object.keys(CITIES).map(function(k){var c=CITIES[k];
-    return '<button class="pill"'+(k===CITY?' aria-current="true"':'')+(c.active?'':' disabled')+'>'+esc(c.name)+(c.active?'':'<small>coming later</small>')+'</button>'}).join('');
-  /* The homepage preview is a second small map with every layer on. Drag it on a computer; a click or tap opens the full map. */
-  var mini=null, miniData=null;
-  function drawMini(flat,land,streets){if(mini||view!=='home')return;var d=isDesk();
-    mini=new maplibregl.Map({container:'mini',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')}}]},center:C.center,zoom:d?13.7:13.35,maxZoom:17,
-      interactive:d,scrollZoom:false,doubleClickZoom:false,boxZoom:false,dragRotate:false,touchPitch:false,keyboard:false,attributionControl:false,maxBounds:[[bounds[0][0]-.006,bounds[0][1]-.004],[bounds[1][0]+.006,bounds[1][1]+.004]]});
-    if(d)mini.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
-    mini.on('load',function(){mini.addSource('lots',{type:'geojson',data:{type:'FeatureCollection',features:LOTS}});baseLayers(mini,flat,land,streets);nameLayers(mini);theme(mini)});
-    if(d)mini.on('click',function(){go('map')});else $('#mini').addEventListener('click',function(){go('map')})}
+  $('#cityPills').innerHTML=Object.keys(CITIES).map(function(k){var c=CITIES[k];return c.active?'<b'+(k===CITY?' aria-current="true"':'')+'>'+esc(c.name)+'</b>':'<span>'+esc(c.name)+', coming later</span>'}).join('');
 
   /* ---------- Search ---------- */
   function road(a){return a.replace(/\bBL\b/g,'BLVD').replace(/\bAV\b/g,'AVE').replace(/\bAL\b/g,'ALY')}
@@ -536,7 +519,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function flip(){dim[view]=!dim[view];showBuildings();if(view==='site')return fitLot(cur);var c=map.getCenter(),z=map.getZoom();
     if(z<baseZ+.8)return fitAll(true);free();map.easeTo({center:c,zoom:z,pitch:is3()?50:0,bearing:is3()?-15:0,duration:700})}
   function vis(l,on){map.setLayoutProperty(l,'visibility',on?'visible':'none')}
-  function showHome(){view='home';cur=null;picked=[];stopAdding();chrome('home');if(mini)mini.resize();else if(miniData)drawMini.apply(null,miniData)}
+  function showHome(){view='home';cur=null;picked=[];stopAdding();chrome('home');}
   function showMap(){var was=view;view='map';cur=null;picked=[];stopAdding();chrome('map');$('#brandSub').textContent=C.area;if(!ready)return;
     vis('box',false);showBuildings();map.setFilter('bldg3d',null);map.setFilter('sel',['==',['get','KEY'],'']);fitAll(was==='site')}
   function stopAdding(){adding=false;$('#panel').classList.remove('adding');if(ready){vis('pick',false);map.setFilter('nb',['==',['get','KEY'],''])}}
@@ -558,7 +541,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     m.addLayer({id:'ties',type:'line',source:'streets',minzoom:12.4,filter:['==',['get','k'],'rl'],paint:{'line-width':['interpolate',['linear'],['zoom'],12.4,3,14,5,17,9],'line-dasharray':['step',['zoom'],['literal',[.35,2]],14,['literal',[.25,1.6]],16,['literal',[.2,1.5]]]}});
     /* bldgX: buildings outside the lots area, for context only. Always flat, not clickable, fading out toward the edge. */
     m.addLayer({id:'bldgX',type:'fill',source:'flat',filter:['has','o'],paint:{'fill-antialias':false,'fill-opacity':['get','o']}});
-    m.addLayer({id:'bldgO',type:'fill',source:'flat',filter:['!',['has','o']],layout:{visibility:m===map?'none':'visible'},paint:{'fill-antialias':false}});
+    m.addLayer({id:'bldgO',type:'fill',source:'flat',filter:['!',['has','o']],layout:{visibility:'none'},paint:{'fill-antialias':false}});
     [['lotS','small'],['lotI','infill'],['lotP','prime']].forEach(function(l){m.addLayer({id:l[0],type:'fill',source:'lots',filter:['==',['get','TIER'],l[1]],paint:{}})});
   }
   function nameLayers(m){var ids=[], under=m.getLayer('bldg3d')?'bldg3d':undefined;   /* names sit under the 3D buildings */
@@ -575,7 +558,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     map.addLayer({id:'pick',type:'fill',source:'lots',filter:['==',['get','KEY'],''],layout:{visibility:'none'},paint:{'fill-opacity':0.95}},'sel');
     map.addLayer({id:'nb',type:'line',source:'lots',filter:['==',['get','KEY'],''],paint:{'line-width':2,'line-dasharray':[2,1.5]}});
     map.addLayer({id:'bldg3d',type:'fill-extrusion',source:'bldg',layout:{visibility:'none'},paint:{'fill-extrusion-height':['get','h'],'fill-extrusion-base':['coalesce',['get','b'],0],'fill-extrusion-opacity':1}});
-    map.addLayer({id:'box',type:'fill-extrusion',source:'box',layout:{visibility:'none'},paint:{'fill-extrusion-height':10,'fill-extrusion-opacity':0.92}});
+    map.addLayer({id:'box',type:'fill-extrusion',source:'box',layout:{visibility:'none'},paint:{'fill-extrusion-height':10,'fill-extrusion-opacity':0.85}});
     NAMES=nameLayers(map);
     applyTheme();showNames();
     var L=['lotP','lotI','lotS'];
@@ -596,7 +579,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
     NB=d[3].nb;LOTS.forEach(function(f,i){IDX[f.properties.KEY]=i});d[3].over.forEach(function(o){var a=LOTS[o[0]].properties.KEY,b=LOTS[o[1]].properties.KEY;OVER[a+'|'+b]=OVER[b+'|'+a]=1});
     LOTS.forEach(function(f){BY[f.properties.KEY]=f;var q=bbox(f.geometry);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
     bounds=[[b[0],b[1]],[b[2],b[3]]];$('#aboutLede').textContent=C.about;$('#hint').textContent='Tap any colored piece to test a building on it.';
-    renderMeth();miniData=[d[6],d[4],d[5]];drawMini.apply(null,miniData);
+    renderMeth();
     if(map.loaded())setup(d[2],d[4],d[5],d[6]);else map.once('load',function(){setup(d[2],d[4],d[5],d[6])})
   }).catch(function(e){$('#hint').textContent='The map data did not load ('+e.message+'). Refresh to try again.'});
 
@@ -604,7 +587,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   window.addEventListener('hashchange',route);
   window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
   new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  $('#openMap').addEventListener('click',function(){go('map')});$('#homeBtn').addEventListener('click',function(){go('home')});
+  ['#openMap','#homePic'].forEach(function(i){$(i).addEventListener('click',function(){go('map')})});$('#homeBtn').addEventListener('click',function(){go('home')});
 
 
   $('#layersBtn').addEventListener('click',function(){this.setAttribute('aria-expanded',$('#layers').classList.toggle('open'))});

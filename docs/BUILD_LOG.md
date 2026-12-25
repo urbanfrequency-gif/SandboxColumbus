@@ -154,3 +154,8 @@ Owner request: no grass in the highways. scripts/clear_highway_green.py (run aft
 
 ### v0.28
 North arrow (click for true north), then zoom, then info at the bottom right; scale bar in feet at the bottom left; both ride above the phone panel. Lot count line removed. Homepage map has a black outline.
+
+### v0.29
+- New homepage (owner picked Layout B): 3D city picture, outlined title card, three features. Instrument Serif and Instrument Sans; cream #fffdfa, black #282727, dark red #a32c20. Same in dark mode.
+- The picture (img/home-3d.jpg, plus a small copy for phones) is a still of the map and opens the map when clicked. It replaces the live preview map. Retake it when the map's look changes.
+- Test building and sliders are red again (#c8102e), owner request.

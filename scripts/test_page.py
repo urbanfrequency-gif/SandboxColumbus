@@ -5,7 +5,7 @@ The page is copied to a temp folder with the map library swapped for the local c
 import re,shutil,subprocess,sys,tempfile,time,os
 from playwright.sync_api import sync_playwright
 nm,out=sys.argv[1],sys.argv[2]; key=sys.argv[3] if len(sys.argv)>3 else 'p-010-033868'
-os.makedirs(out,exist_ok=True); R=tempfile.mkdtemp(); shutil.copytree('data',R+'/data')
+os.makedirs(out,exist_ok=True); R=tempfile.mkdtemp(); shutil.copytree('data',R+'/data'); shutil.copytree('img',R+'/img')
 for f in ('maplibre-gl.js','maplibre-gl.css'): shutil.copy(f'{nm}/node_modules/maplibre-gl/dist/{f}',R)
 s=open('index.html').read()
 s=re.sub(r'https://cdnjs[^"]*maplibre-gl\.css','maplibre-gl.css',s); s=re.sub(r'https://cdnjs[^"]*maplibre-gl\.min\.js','maplibre-gl.js',s)
