@@ -85,3 +85,6 @@ Owner request: Existing buildings layer is on when the map opens.
 
 ## v0.20 (Dec 24, 2026) Map stays near downtown
 Owner request: people could drag or zoom far past the lots. Zoom-out now stops at about the full map (closer in 3D) and dragging is held to the lots area; see hold() and limit() in index.html. Limits come from the lots' extent, so they work for any city. Max tilt 62 degrees (was 70).
+
+## v0.21 (Dec 25, 2026) Street names, bridges and highways
+Street names from OpenStreetMap (owner's QuickOSM highway export, trimmed copy in raw/), shown by importance as you zoom: main, mid, side streets, alleys; 3D shows main and mid only. River bridges are drawn over the water. Highways (I-70, I-71, I-670, SR-315) are light lines with number badges. One Layers checkbox, on by default. Names are drawn as small pictures (nameImage in index.html) so no map font files are needed. scripts/build_streets.py makes data/streets.geojson; run it after build_land.py.
