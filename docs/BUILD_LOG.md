@@ -103,3 +103,12 @@ Active tracks from OpenStreetMap (owner's QuickOSM railway=rail export, trimmed 
 - Homepage preview is a real small map with every layer (drag on a computer, click or tap opens the map). Base layers are shared with the main map (baseLayers, nameLayers, theme).
 - About rewritten with the owner's text. LiDAR credited to USGS 3DEP in About, the footer and the map credit. Removed the line saying a floor-area limit had not been ruled out: the owner read Chapter 3359 and found none.
 - Efficiency 82.5% to 72.5% (owner, midpoint of 70% to 75%). Average apartment follows: 1,000 x 72.5% = 725 sf, and starting rent 1,760 x 12 / 725 = $29.13. Default yearly rent stays the same ($21.12 per sf of building).
+
+## v0.25 (Dec 25, 2026) Map page notes
+- 2D/3D button beside the name, for the whole map and for a site (dim, showBuildings and flip in index.html). Street names now sit behind 3D buildings, and 3D buildings are fully solid.
+- Hide nearby buildings leaves flat gray footprints. About closes with an x.
+- "For the whole parcel" notes show only when part of a parcel is shown, marked with an asterisk.
+- Combined sites: the box is turned so every lot gets some building (seen on the four Nordecke Dr lots by the Crew stadium, where the west lots stayed empty at 70%).
+- scripts/skybridges.py lifts 9 skybridges off the street (base height `b`), starting with S 6th St south of State St. Run it after merge_lidar.py and build_streets.py.
+- Railroads: loose ends are cut back to the nearest junction, spurs left out, short tunnels included so lines join.
+- Phones: the panel drags down to a small tab, back up, or to nearly full height; tapping the handle shrinks or restores it.

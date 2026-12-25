@@ -51,9 +51,26 @@ for n,G in sorted(hw.items()):
     for q in sorted(getattr(m,'geoms',[m]),key=lambda q:-q.length):
         out.append(({'k':'hw'},q.simplify(5)))
         if n and q.length>600 and not any(q.intersection(k.buffer(260)).length>.6*q.length for k in keep): keep.append(q); out.append(({'k':'hn','n':n},q.simplify(12)))
-# railroads: active tracks above ground. Tracks within SIDE ft of a longer one are dropped, so a bundle reads as one line
-SIDE=48; T=[ft(f).intersection(far) for f in load('raw/osm_rail_2026-12-25.geojson') if not f['properties'].get('tunnel') and f['properties'].get('service')!='crossover' and f['properties'].get('name')!='Mud Track']
-T=[q for g in T if not g.is_empty for q in getattr(g,'geoms',[g]) if q.length>1]; m=linemerge(T); keep=[]
+# railroads: active tracks (short tunnels are included so the lines join up; buildings hide them). Tracks within SIDE ft of a longer one are dropped, so a bundle reads as one line
+def trim(L):   # owner request: no dead ends. Cut every loose end back to the nearest junction, unless the track runs well out of view
+    out_=hull.buffer(2600); E=[]
+    for q in L:   # cut tracks where another track's end touches them, then join by end points a couple of feet apart
+        ends=[shapely.Point(o.coords[i]) for o in L if o is not q for i in (0,-1) if q.distance(shapely.Point(o.coords[i]))<3]
+        d=sorted({round(q.project(e),1) for e in ends if 4<q.project(e)<q.length-4}); d=[0]+d+[q.length]
+        E+=[shapely.ops.substring(q,a,b) for a,b in zip(d,d[1:]) if b-a>1]
+    pts=[]
+    def key(c):
+        for i,k in enumerate(pts):
+            if abs(k[0]-c[0])<4 and abs(k[1]-c[1])<4: return i
+        pts.append(c); return len(pts)-1
+    K=[(q,key(q.coords[0]),key(q.coords[-1])) for q in E]
+    while True:
+        c=collections.Counter(k for _,a,b in K for k in (a,b))
+        keep=[(q,a,b) for q,a,b in K if not any(c[k]==1 and out_.contains(shapely.Point(pts[k])) for k in (a,b))]
+        if len(keep)==len(K): return [q for q,_,_ in K]
+        K=keep
+SIDE=48; T=[ft(f).intersection(far) for f in load('raw/osm_rail_2026-12-25.geojson') if f['properties'].get('service') not in ('crossover','spur') and f['properties'].get('name')!='Mud Track']
+T=[q for g in T if not g.is_empty for q in getattr(g,'geoms',[g]) if q.length>1]; T=trim(T); m=linemerge(T); keep=[]
 for q in sorted(getattr(m,'geoms',[m]),key=lambda q:-q.length):
     if keep: q=q.difference(shapely.union_all(keep).buffer(SIDE))
     for e in getattr(q,'geoms',[q]):
@@ -70,7 +87,7 @@ for q in sorted(getattr(m,'geoms',[m]),key=lambda q:-q.length):
                 c.insert(0,j) if i==0 else c.append(j)
             e=shapely.LineString(c)
         keep.append(e)
-rail=linemerge(keep); out+=[({'k':'rl'},q.simplify(4)) for q in getattr(rail,'geoms',[rail])]
+rail=linemerge(trim(keep)); out+=[({'k':'rl'},q.simplify(4)) for q in getattr(rail,'geoms',[rail])]
 print('rail miles',round(sum(q.length for q in T)/5280,1),'drawn',round(rail.length/5280,1))
 if br: out+=[({'k':'br'},q.simplify(1)) for q in getattr(shapely.union_all(br),'geoms',[shapely.union_all(br)])]
 json.dump({'type':'FeatureCollection','features':[{'type':'Feature','properties':p,'geometry':mapping(shapely.set_precision(tf(g,b),1e-6))} for p,g in out]},open('data/streets.geojson','w'),separators=(',',':'))
