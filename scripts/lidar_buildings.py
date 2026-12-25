@@ -9,6 +9,7 @@ from scipy import ndimage as nd
 from rasterio import features,transform as rt
 MINH=100             # only buildings this tall (county ft) get LiDAR shapes; the rest stay simple boxes
 BLOCKS={3708}         # county footprints that lump many separate buildings together: always split by LiDAR, open ground between them dropped
+TRUST={1563}          # LiDAR height is right here even though the county differs (Municipal Court, 19 floors, published at 288 ft; county says 333)
 AROUND=300           # buildings this close (ft) to a BLOCKS footprint get LiDAR shapes whatever their height
 CELL,STEP,MINSEC=2,8,400   # grid ft, height jump that starts a new section ft, smallest section sf
 def sections(g,x,y,z,ground):
@@ -90,7 +91,7 @@ if __name__=='__main__':
         if k.sum()<100: continue
         hi=np.percentile(Z[k],99.9)-ground
         block=p['OBJECTID'] in BLOCKS
-        if not block and abs((p['Roof_Height'] or 0)-hi)>30:   # flight and county disagree: probably built or changed since 2022
+        if not block and p['OBJECTID'] not in TRUST and abs((p['Roof_Height'] or 0)-hi)>30:   # flight and county disagree: probably built or changed since 2022
             print('left on county height:',p['OBJECTID'],g.centroid.wkt[:40],'county',round(p['Roof_Height'] or 0),'lidar',round(hi)); continue
         if block:   # add the ground points, so streets and plazas inside the outline are not filled in as building
             v=shapely.contains_xy(g,G[:,0],G[:,1]); s=sections(g,np.r_[X[k],G[v,0]],np.r_[Y[k],G[v,1]],np.r_[Z[k],G[v,2]],ground)

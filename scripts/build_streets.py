@@ -83,8 +83,8 @@ for q in sorted(getattr(m,'geoms',[m]),key=lambda q:-q.length):
                 c.insert(0,j) if i==0 else c.append(j)
             e=shapely.LineString(c)
         keep.append(e)
-# owner request: drop the branches that end at these points (west of the river by the Crew stadium; Fort Hayes, two ends)
-CUT=[tf(shapely.Point(c),t) for c in ((-83.02123,39.97197),(-82.99056,39.97314),(-82.99174,39.97699))]
+# owner request: drop the branch that ends here (west of the river by the Crew stadium). Fort Hayes was cut in v0.25.2 and put back in v0.27
+CUT=[tf(shapely.Point(c),t) for c in ((-83.02123,39.97197),)]
 rail=linemerge(keep); out+=[({'k':'rl'},q.simplify(4)) for q in getattr(rail,'geoms',[rail]) if not any(e.distance(shapely.Point(x))<30 for e in CUT for x in (q.coords[0],q.coords[-1]))]
 print('rail miles',round(sum(q.length for q in T)/5280,1),'drawn',round(rail.length/5280,1))
 if br: out+=[({'k':'br'},q.simplify(1)) for q in getattr(shapely.union_all(br),'geoms',[shapely.union_all(br)])]

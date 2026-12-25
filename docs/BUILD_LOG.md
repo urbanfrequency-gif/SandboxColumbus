@@ -126,3 +126,13 @@ Owner map notes 2.
 - Simple road shapes (k=rd) with approximate widths from OpenStreetMap lane counts, running past the lots.
 - Two buildings the county file lacks, shapes and heights from LiDAR: National Veterans Memorial and Museum, and the Abbott warehouse on N Fifth St (scripts/missing_buildings.py --add, run after merge_lidar.py).
 - LiDAR also shows buildings on 501 W Broad, 550 W Broad, 397 W Broad, 260 Naghten, 551 W Town, 340 E Fulton and 225 N Sixth. The county file has none there, so they were likely torn down after March 2022. Not added. 40 N Grubb St is uncertain and not added.
+
+### v0.27
+Owner map notes 3.
+- Flat gray buildings outside the lots area, fading out at the edge of the county export (data/flat.geojson, scripts/build_flat.py: run last, after any change to buildings.geojson). On the Existing buildings switch, flat in 3D too, not clickable. Fort Hayes rail branch put back; the tail by the Crew stadium stays cut.
+- 2D buildings use one clean outline each, so LiDAR roof sections no longer show white slivers.
+- 3D can pan about 1,300 ft further south.
+- Municipal Court and Hall of Justice (footprint 1563) switched from a 333 ft county block to LiDAR sections (270 ft and lower).
+- "Building" replaces "box"; brand purple #8c0b5b for the test building and sliders (--site3 is darker because 3D lighting brightens it).
+- Home button; the title is no longer clickable. Owner moved to the end of the site facts, and shown in search only when the search is for an owner.
+- Zoning is one line for Downtown District sites; details moved to About. Addresses show Blvd, Ave and Aly.
