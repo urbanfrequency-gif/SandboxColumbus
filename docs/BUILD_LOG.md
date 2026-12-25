@@ -148,3 +148,6 @@ Owner request: no grass in the interchange, road only. The green from v0.27.2 is
 
 ### v0.27.4
 Owner request: the southeast highway corner is back to how it was in v0.27.1 (thin highway lines). Do not fill it in again without asking.
+
+### v0.27.5
+Owner request: no grass in the highways. scripts/clear_highway_green.py (run after build_land.py and build_ground.py) removes about 25 acres of shaded green between lanes, in ramps and on verges. Official parks unchanged.
