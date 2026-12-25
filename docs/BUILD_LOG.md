@@ -139,3 +139,6 @@ Owner map notes 3.
 
 ### v0.27.1
 Home button moved to the right of the title.
+
+### v0.27.2
+Owner request: I-70 / I-71 split at the southeast corner filled in as one solid roadway with ramps (k=hf), and the land between the roads shaded green (k=park, b=3). The 2022 LiDAR reads that land as brighter than pavement but duller than lawns, so the green is partly a visual choice. scripts/fill_highway.py, run after build_streets.py and build_ground.py.
