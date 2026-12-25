@@ -136,3 +136,6 @@ Owner map notes 3.
 - "Building" replaces "box"; brand purple #8c0b5b for the test building and sliders (--site3 is darker because 3D lighting brightens it).
 - Home button; the title is no longer clickable. Owner moved to the end of the site facts, and shown in search only when the search is for an owner.
 - Zoning is one line for Downtown District sites; details moved to About. Addresses show Blvd, Ave and Aly.
+
+### v0.27.1
+Home button moved to the right of the title.
