@@ -6,6 +6,7 @@ from shapely.geometry import shape,mapping,box
 from shapely.ops import unary_union
 from scipy import ndimage as nd
 from rasterio import features,transform as rt
+MINH=100             # only buildings this tall (county ft) get LiDAR shapes; the rest stay simple boxes
 CELL,STEP,MINSEC=2,8,400   # grid ft, height jump that starts a new section ft, smallest section sf
 def sections(g,x,y,z,ground):
     b=g.buffer(4).bounds; w,h=int((b[2]-b[0])/CELL)+1,int((b[3]-b[1])/CELL)+1; T=rt.from_origin(b[0],b[1]+h*CELL,CELL,CELL)
@@ -50,16 +51,29 @@ def sections(g,x,y,z,ground):
         if q.area<1: continue
         i=max(range(len(out)),key=lambda i:out[i][0].buffer(.5).intersection(q).area); out[i]=(unary_union([out[i][0].buffer(.05),q]).intersection(g),out[i][1])
     return out
+def tall():
+    F=json.load(open('raw/building_footprints_v1.geojson'))['features']
+    return [(shape(f['geometry']).buffer(0),f['properties']) for f in F if (f['properties']['Roof_Height'] or 0)>=MINH]
+def tile_urls():   # listed tiles (1250 ft grid) that the tall buildings touch
+    urls=open('docs/lidar_tiles_downtown.txt').read().split(); want=set()
+    for g,p in tall():
+        b=g.buffer(30).bounds
+        for i in range(int(b[0]//1250),int(b[2]//1250)+1):
+            for j in range(int(b[1]//1250),int(b[3]//1250)+1): want.add(f"BS{i*1250//1000}{j*1250//1000:04d}")
+    return [u for u in urls if any(n+'.laz' in u for n in want)]
 if __name__=='__main__':
+    todo=tall(); near=shapely.STRtree([g.buffer(30).envelope for g,p in todo])
     X,Y,Z,GX=[],[],[],[]; tiles=[]
-    for f in glob.glob(sys.argv[1]+'/*.laz'):
-        l=laspy.read(f); c=np.asarray(l.classification); k=c==1
-        X.append(np.asarray(l.x)[k]);Y.append(np.asarray(l.y)[k]);Z.append(np.asarray(l.z)[k]); g=c==2; GX.append(np.c_[l.x[g],l.y[g],l.z[g]])
+    for f in glob.glob(sys.argv[1]+'/*.laz'):   # keep only the points around tall buildings, so memory stays small
+        l=laspy.read(f); c=np.asarray(l.classification); x,y,z=np.asarray(l.x),np.asarray(l.y),np.asarray(l.z)
         a=l.header.mins; e=l.header.maxs; tiles.append(box(a[0]-1,a[1]-1,e[0]+1,e[1]+1))
+        k=np.zeros(len(x),bool)
+        for i in near.query(tiles[-1]):
+            q=near.geometries[i].bounds; k|=(x>q[0])&(x<q[2])&(y>q[1])&(y<q[3])
+        u=k&(c==1); X.append(x[u]);Y.append(y[u]);Z.append(z[u]); v=k&(c==2); GX.append(np.c_[x[v],y[v],z[v]])
     X,Y,Z=map(np.concatenate,(X,Y,Z)); G=np.concatenate(GX); area=unary_union(tiles); out=[]
-    for f in json.load(open('raw/building_footprints_v1.geojson'))['features']:
-        g=shape(f['geometry']).buffer(0); p=f['properties']
-        if not g.within(area): continue
+    for g,p in todo:
+        if not g.within(area): print('not covered by tiles:',p['OBJECTID']); continue
         a=g.buffer(30).bounds; n=(G[:,0]>a[0])&(G[:,0]<a[2])&(G[:,1]>a[1])&(G[:,1]<a[3]); ground=float(np.median(G[n,2])) if n.sum()>50 else p['Base_Elev']
         b=g.bounds; k=(X>b[0])&(X<b[2])&(Y>b[1])&(Y<b[3])
         k[np.where(k)[0]]=shapely.contains_xy(g,X[k],Y[k])
