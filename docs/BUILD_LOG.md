@@ -91,3 +91,6 @@ Street names from OpenStreetMap (owner's QuickOSM highway export, trimmed copy i
 
 ### v0.21.1
 Owner request: highway lines switch on and off with parks and water; street and highway names keep their own checkbox.
+
+## v0.22 (Dec 25, 2026) Greener river banks
+Owner request: fill the white space along the river. Open ground up to 330 ft from the water, and gaps between riverside parks, is now green (about 57 acres, marked b=1 in land.geojson, not official parks; noted in About). It stops at streets, buildings and lots. Riverfront parks just south, Scioto Audubon and Dodge, are included too. BANK in build_land.py sets the depth.
