@@ -52,3 +52,6 @@ Owner rule: a small lot (under 1,500 sf, LONE in build_lots.py) with no other si
 
 ## v0.12 (Dec 23, 2026) Filled lots at Hanover and Nationwide
 data/fill_lots.json lists parcels shown at full outline as if their building were removed: 425, 363 and 353 Nationwide, 262-280 Hanover. Add parcel numbers there to fill more. Buildings standing on the lot being tested are hidden in 3D (`on` in buildings.geojson).
+
+### LiDAR test, Dec 24, 2026 (not on the map yet)
+scripts/lidar_buildings.py splits buildings into height sections from USGS 3DEP LiDAR (OH_StatewideP3_5_B21, flown Feb to Dec 2022). Tested on tile BS18270715 (Broad and High): 17 buildings became 118 sections. Buildings where LiDAR and county heights differ by over 30 ft stay on county data. docs/lidar_tiles_downtown.txt lists the 108 tiles for the whole map, about 3 GB.
