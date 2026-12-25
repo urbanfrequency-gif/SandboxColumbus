@@ -78,3 +78,4 @@ Owner request: removed Thurber Park (parcel VNP-PARK, 0.69 ac) from the sites. R
 
 ## v0.18 (Dec 24, 2026) Parks and river
 Parks and water from OpenStreetMap (owner's QuickOSM exports in raw/) as the bottom layer, in 2D and 3D, with a Layers checkbox (on by default), dark-mode colors and the required credit. scripts/build_land.py makes data/land.geojson. Confluence Park comes from the county parcel. Bridges are not drawn.
+The export has a gap in the Scioto south of downtown; build_land.py joins the ends with a straight piece (approximate).

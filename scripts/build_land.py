@@ -15,6 +15,9 @@ G=[('park',n,g) for n,g in P if near.contains(g.centroid)]
 for f in load('raw/osm_water_2026-12-24.geojson'):
     p=f['properties']
     if p['natural']=='water': G.append(('water',None,ft(f).intersection(hull.buffer(9000) if p['water']=='river' else near)))
+# the export has a short gap in the Scioto south of downtown (outside the lots area); join the two ends with a straight piece
+GAP=[(-83.0061024,39.9415281),(-83.0056465,39.9427003),(-83.0009243,39.9417618),(-83.0014181,39.9403691)]
+G.append(('water',None,tf(shapely.Polygon(GAP),t).buffer(3)))
 out=[]
 for k,n,g in G:
     if g.is_empty: continue
