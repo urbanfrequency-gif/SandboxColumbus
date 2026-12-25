@@ -69,3 +69,6 @@ To check: footprint 3708 (near Nationwide and High) is 639 ft in county data, 48
 
 ## v0.15 (Dec 24, 2026)
 Owner request: combined sites can hold up to 10 lots (was 7). MAX_LOTS in index.html.
+
+## v0.16 (Dec 24, 2026)
+Owner request: existing buildings on the 2D map and in add-lots mode are solid gray shapes (same gray as 3D), drawn under the lots, instead of outlines.

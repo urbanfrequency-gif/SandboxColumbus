@@ -173,9 +173,9 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   <label><span class="sw" style="background:var(--lot-prime)"></span><input type="checkbox" checked id="lyP"> Open land, 0.5+ acre</label>
   <label><span class="sw" style="background:var(--lot-infill)"></span><input type="checkbox" checked id="lyI"> Open land, 0.1 to 0.5 acre</label>
   <label><span class="sw" style="background:var(--lot-small)"></span><input type="checkbox" checked id="lyS"> Open land, under 0.1 acre</label>
-  <label><span class="sw" style="background:none;border-color:var(--muted)"></span><input type="checkbox" id="lyB"> Existing buildings (outlines)</label>
+  <label><span class="sw" style="background:var(--bldg)"></span><input type="checkbox" id="lyB"> Existing buildings</label>
   <label class="off"><span class="sw" style="background:none"></span><input type="checkbox" disabled> Neighborhood overlay<span class="sub2">coming</span></label>
-  <p class="legend-note">Colors show the size of each open piece. Streets and buildings appear as gaps.</p>
+  <p class="legend-note">Colors show the size of each open piece. Gaps are streets, or buildings when that layer is off.</p>
 </div>
 
 <aside id="panel" aria-label="Site panel" hidden>
@@ -306,7 +306,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function rotation(on){if(on){map.dragRotate.enable();map.touchZoomRotate.enableRotation()}else{map.dragRotate.disable();map.touchZoomRotate.disableRotation()}}
 
   function applyTheme(){if(!map.getLayer('lotS'))return;
-    [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['bldgO','line-color','--muted'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site'],['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
+    [['bg','background-color','--bg'],['lotS','fill-color','--lot-small'],['lotI','fill-color','--lot-infill'],['lotP','fill-color','--lot-prime'],['bldgO','fill-color','--bldg'],['bldg3d','fill-extrusion-color','--bldg'],['box','fill-extrusion-color','--site'],['sel','line-color','--ink'],['pick','fill-color','--site'],['nb','line-color','--ink']]
       .forEach(function(x){map.setPaintProperty(x[0],x[1],css(x[2]))})}
   function refilter(){[['lotP','prime'],['lotI','infill'],['lotS','small']].forEach(function(x){
     var f=['all',['==',['get','TIER'],x[1]]];map.setFilter(x[0],f)})}
@@ -459,10 +459,10 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   function setup(b){
     map.addSource('lots',{type:'geojson',data:{type:'FeatureCollection',features:LOTS}});map.addSource('bldg',{type:'geojson',data:b});
     map.addSource('box',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    map.addLayer({id:'bldgO',type:'fill',source:'bldg',layout:{visibility:'none'},paint:{'fill-antialias':false}});
     ['lotS','lotI','lotP'].forEach(function(l){map.addLayer({id:l,type:'fill',source:'lots',paint:{}})});refilter();
-    map.addLayer({id:'bldgO',type:'line',source:'bldg',layout:{visibility:'none'},paint:{'line-width':0.8}});
     map.addLayer({id:'sel',type:'line',source:'lots',filter:['==',['get','KEY'],''],paint:{'line-width':2.5}});
-    map.addLayer({id:'pick',type:'fill',source:'lots',filter:['==',['get','KEY'],''],layout:{visibility:'none'},paint:{'fill-opacity':0.95}},'bldgO');
+    map.addLayer({id:'pick',type:'fill',source:'lots',filter:['==',['get','KEY'],''],layout:{visibility:'none'},paint:{'fill-opacity':0.95}},'sel');
     map.addLayer({id:'nb',type:'line',source:'lots',filter:['==',['get','KEY'],''],paint:{'line-width':2,'line-dasharray':[2,1.5]}});
     map.addLayer({id:'bldg3d',type:'fill-extrusion',source:'bldg',layout:{visibility:'none'},paint:{'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':0.92}});
     map.addLayer({id:'box',type:'fill-extrusion',source:'box',layout:{visibility:'none'},paint:{'fill-extrusion-height':10,'fill-extrusion-opacity':0.85}});
