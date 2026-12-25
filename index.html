@@ -10,26 +10,17 @@
 /* Structure: Home, Map (2D with layers and search), Site (3D view of any lot with a test box). City settings live in CITIES so New York can be added later. */
 :root{
   --bg:#eef0f2; --land:#d7dce1; --land-line:#c6cdd4; --lot-prime:#e5675a; --lot-infill:#f0a79d; --lot-small:#f7d3ce;
-  --site:#c8102e; --site-line:#ffffff; --bldg:#aeb6bf; --park:#bcd8b4; --water:#a9cbe0; --road:#cfd5db; --road-edge:#c9d0d7; --road-in:#f8f9fa; --rail:#8b96a1; --ink:#18202a; --muted:#5b6672; --panel:#ffffff; --line:#dfe4e9; --accent:#0b4f6c; --accent-ink:#ffffff;
-  --font-display:"Fraunces", Georgia, serif; --font-body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --site:#c8102e; --site-line:#ffffff; --bldg:#aeb6bf; --park:#bcd8b4; --water:#a9cbe0; --road:#cfd5db; --road-edge:#c9d0d7; --road-in:#f8f9fa; --rail:#8b96a1; --ink:#282727; --muted:#5f5c5b; --panel:#fffdfa; --line:#cfcac5; --accent:#a32c20; --accent-ink:#fffdfa;
+  --font-display:"Instrument Serif", Georgia, serif; --font-body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bar:calc(64px + env(safe-area-inset-top)); --edge:3px solid var(--ink);
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#151a20; --land:#262e37; --land-line:#323c47; --lot-prime:#8a4a46; --lot-infill:#5d3a3a; --lot-small:#43302f;
-    --site:#ff4d62; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --road-edge:#36414c; --road-in:#1e252d; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#151a20; --land:#262e37; --land-line:#323c47; --lot-prime:#8a4a46; --lot-infill:#5d3a3a; --lot-small:#43302f;
-  --site:#ff4d62; --site-line:#151a20; --bldg:#56616d; --park:#2b4031; --water:#24455a; --road:#333d47; --road-edge:#36414c; --road-in:#1e252d; --rail:#66727e; --ink:#e9edf1; --muted:#9aa6b2; --panel:#1d242c; --line:#2d3640; --accent:#7cc4e0; --accent-ink:#0f1a22;
-  color-scheme:dark;
-}
+@media (max-width:819px){:root{--bar:calc(54px + env(safe-area-inset-top))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;overflow:hidden}
-#map{position:absolute;inset:0}
+#map{position:absolute;inset:var(--bar) 0 0 0}
+@media (min-width:820px){#map{left:380px}}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--accent)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -65,123 +56,157 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .foot p.data{display:block}
 .txt{padding:0;border:0;background:none;text-decoration:underline}
 
-/* ---------- Map chrome ---------- */
-#map .maplibregl-ctrl-bottom-right,#map .maplibregl-ctrl-bottom-left{bottom:var(--sheet,0px)}
-#map .maplibregl-ctrl-group{background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:10px;overflow:hidden}
-#map .maplibregl-ctrl-group button{width:36px;height:36px;color:var(--ink)}
-#map .maplibregl-ctrl-group button+button{border-top:1px solid var(--line)}
-#map .north{display:grid;place-items:center;height:42px!important}
-#map .maplibregl-ctrl-scale{background:none;border:2px solid var(--ink);border-top:0;color:var(--ink);font:600 11px/1.3 var(--font-body);padding:0 5px 1px;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
-@media (min-width:820px){#map .maplibregl-ctrl-bottom-left{left:384px}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #map .maplibregl-ctrl-zoom-in span,:root:not([data-theme="light"]) #map .maplibregl-ctrl-zoom-out span{filter:invert(1)}}
-:root[data-theme="dark"] #map .maplibregl-ctrl-zoom-in span,:root[data-theme="dark"] #map .maplibregl-ctrl-zoom-out span{filter:invert(1)}
-.top{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 0;pointer-events:none;z-index:5}
-.brand{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px 8px;box-shadow:0 2px 10px rgba(0,0,0,.12);text-align:left}
-.brand h1{margin:0;font-family:var(--font-display);font-size:18px;line-height:1.1;font-weight:600;letter-spacing:-.01em}
-.brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.tools{pointer-events:auto;display:flex;gap:8px;margin-left:auto}
-.dim{pointer-events:auto;min-width:46px}
-.homeB{pointer-events:auto;display:flex;align-items:center;gap:6px}
-@media (max-width:480px){.top{gap:6px;padding-left:10px;padding-right:10px}.tools{gap:6px}.brand{padding:6px 10px 8px}.brand h1{font-size:13.5px}.brand p{display:none}.brand{padding:4px 9px;min-height:40px;display:flex;align-items:center}.tbtn{padding:8px 10px}.homeB span{display:none}}
-.tbtn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12);min-height:40px}
-#layers{display:none;position:absolute;top:calc(62px + env(safe-area-inset-top));right:16px;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.2);width:min(280px,calc(100vw - 32px))}
-#layers.open{display:block}
-#layers h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-#layers label{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
-#layers label.off{color:var(--muted)}
-#layers .sub2{margin-left:auto;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px}
-.sw{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);flex:none}
-.legend-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
-
-#panel{position:absolute;z-index:4;background:var(--panel);border:1px solid var(--line);box-shadow:0 -4px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;
-  left:0;right:0;bottom:0;max-height:58%;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
-#panel .grab{height:26px;flex:none;width:100%;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
-#panel .grab::before{content:'';width:40px;height:5px;border-radius:3px;background:var(--muted);opacity:.5}
-#panel.snap{transition:height .22s ease-out}
-.meta{font-size:13px;color:var(--muted)}
-#detail{display:none;overflow-y:auto;padding:0 16px 16px;min-height:0}
-#panel.detail #detail{display:block}
-.back{display:flex;gap:6px;align-items:center;margin:10px 0 4px;background:none;border:0;padding:6px 0;color:var(--accent);font-weight:600;font-size:14px;min-height:40px}
-#detail h2{margin:2px 0 6px;font-family:var(--font-display);font-size:21px;line-height:1.2;font-weight:600;text-wrap:balance}
-#detail .blurb{margin:0 0 12px;max-width:62ch}
-.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);margin:0;border-top:1px solid var(--line)}
-.facts dt,.facts dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
-.facts dt{color:var(--muted)}
-.facts dd{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.soon{color:var(--muted);font-style:italic}
-.flag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;color:var(--muted)}
-.note{margin:12px 0 0;font-size:12px;color:var(--muted)}
-.share{margin-top:10px;font-size:13px}
-.badge{display:inline-block;font-size:11px;font-weight:600;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:1px 8px;margin:4px 0 0}
-.sub{display:block;font-size:12px;color:var(--muted);margin-top:3px}
-.big{font-weight:600;font-size:15px}
-#about .src{font-size:13px}
-#find{padding:10px 16px 14px;display:flex;flex-direction:column;min-height:0}
-#find h2{margin:0;font-family:var(--font-display);font-size:18px;font-weight:600}
-#find .meta{margin:2px 0 10px}
-#q{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+/* ---------- Map page ---------- */
+/* Title bar across the top, side sheet on the left (a sheet at the bottom on phones). Same black lines, cream and dark red as the homepage. */
+.top{position:absolute;top:0;left:0;right:0;height:var(--bar);box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:env(safe-area-inset-top) 14px 0 24px;background:var(--panel);border-bottom:var(--edge);z-index:6}
+.brand h1{margin:0;font-family:var(--font-display);font-size:36px;line-height:1;font-weight:400;letter-spacing:-.01em;white-space:nowrap}
+.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:0 12px;background:none;border:0;font-weight:600;white-space:nowrap}
+.tbtn:hover{color:var(--accent)}
+.dim{padding:0;gap:0;border:2px solid var(--ink)}
+.dim:hover{color:inherit}
+.dim i{font-style:normal;padding:0 12px;line-height:40px}
+.dim i.on{background:var(--accent);color:var(--accent-ink)}
+.bar-q{flex:1;max-width:400px;margin-left:auto}
+#searchBox{position:relative;min-height:0;display:flex;flex-direction:column}
+#q{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:0;height:46px;padding:0 14px;width:100%;box-sizing:border-box;flex:none}
+#q::placeholder{color:var(--muted);opacity:1}
 #results{overflow-y:auto;min-height:0}
+.top #results{position:absolute;top:100%;left:0;right:0;margin-top:-2px;max-height:min(60vh,460px);background:var(--panel);border:var(--edge);padding:4px 16px 8px}
+.top #results:empty{display:none}
 .res{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0}
 .res b{display:block;font-weight:600}
+.res:hover b{color:var(--accent)}
+
+#map .maplibregl-ctrl-bottom-right,#map .maplibregl-ctrl-bottom-left{bottom:var(--sheet,0px)}
+#map .maplibregl-ctrl-group{background:var(--panel);border:var(--edge);box-shadow:none;border-radius:0;overflow:hidden;margin:0 12px 10px 0}
+#map .maplibregl-ctrl-group:has(.north){margin-bottom:-3px}
+#map .maplibregl-ctrl-group button{width:40px;height:40px;color:var(--ink)}
+#map .maplibregl-ctrl-group button+button{border-top:var(--edge)}
+#map .north{display:grid;place-items:center;height:44px!important}
+#map .maplibregl-ctrl-attrib{font-family:var(--font-body)}
+#map .maplibregl-ctrl-scale{background:rgba(255,253,250,.88);border:var(--edge);border-top:0;color:var(--ink);font:600 12px/1.3 var(--font-body);padding:1px 6px}
+
+.meta{font-size:14px;color:var(--muted)}
+.sub{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.sheet2,#find h2,#layers h2,#detail h2,#about h2,#about h3,.lh{font-family:var(--font-display);font-weight:400;line-height:1.05;letter-spacing:-.005em}
+#layers label{display:flex;align-items:center;gap:10px;padding:5px 0;min-height:28px}
+#layers label.off{color:var(--muted)}
+#layers input{width:18px;height:18px;margin:0;accent-color:var(--ink);flex:none}
+#layers .sub2{margin-left:auto;font-size:12px}
+#layers h2{margin:0 0 8px;font-size:32px}
+.sw{width:18px;height:18px;box-sizing:border-box;border:1px solid var(--ink);flex:none}
+.legend-note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+#layers{display:none;position:absolute;top:calc(var(--bar) - 3px);right:0;z-index:7;background:var(--panel);border:var(--edge);padding:14px 20px 16px;width:min(330px,100vw);box-sizing:border-box;max-height:calc(100% - var(--bar));overflow-y:auto}
+#layers.open,#find #layers{display:block}
+#find #layers{position:static;width:auto;max-height:none;border:0;border-top:var(--edge);padding:16px 24px 20px;overflow:visible}
+
+#panel{position:absolute;z-index:4;background:var(--panel);border-top:var(--edge);display:flex;flex-direction:column;left:0;right:0;bottom:0;max-height:58%;padding-bottom:env(safe-area-inset-bottom)}
+#panel .grab{height:26px;flex:none;width:100%;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+#panel .grab::before{content:'';width:44px;height:4px;background:var(--ink)}
+#panel.snap{transition:height .22s ease-out}
 #panel.detail #find{display:none}
-.lead{margin:0 0 12px}
-.combine{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#find{padding:0 0 14px;display:flex;flex-direction:column;min-height:0}
+.pick{padding:0 20px;display:flex;flex-direction:column;min-height:0}
+#find h2{margin:0;font-size:32px}
+#brandSub{margin:0 0 2px;font-size:14px;color:var(--muted)}
+#find #hint{margin:2px 0 10px;font-size:15px;color:var(--ink)}
+
+#detail{display:none;overflow-y:auto;min-height:0}
+#panel.detail #detail{display:flex;flex-direction:column}
+#detail>*{flex:none}
+.cell{padding:12px 20px 14px;border-top:var(--edge)}
+#detail>.cell:first-child{border-top:0;padding-top:0}
+.back{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;min-height:36px}
+#detail h2{margin:0;font-size:36px;text-wrap:balance}
+.lead{margin:3px 0 0;font-size:15px}
+.combine{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+#addMsg{margin:8px 0 0}
+#addMsg:empty{display:none}
+.tool .row{display:flex;justify-content:space-between;gap:10px}
+.tool output{font-weight:600;font-variant-numeric:tabular-nums}
+.tool input[type=range]{width:100%;height:32px;margin:0 0 4px;accent-color:var(--site)}
+.nums{display:grid;grid-template-columns:1fr 1fr;border-top:var(--edge)}
+.nums div{padding:9px 14px 11px 20px}
+.nums div+div{border-left:var(--edge);padding-left:16px}
+.nums span{display:block;font-size:14px;color:var(--muted)}
+.nums b{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.05;white-space:nowrap}
+.under .sub{margin:0 0 8px}
+.btn2{border:2px solid var(--ink);background:var(--panel);padding:0 14px;font-weight:600;min-height:44px}
+.btn2:hover{background:var(--ink);color:var(--panel)}
 .btn2.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.addbar{position:sticky;top:0;z-index:2;background:var(--panel);padding:12px 0 8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.acts{display:grid;grid-template-columns:1fr 1fr;border-top:var(--edge);background:var(--panel)}
+.acts button{min-height:52px;border:0;background:var(--panel);font-weight:600;font-size:16px}
+.acts button:first-child{background:var(--accent);color:var(--accent-ink)}
+.acts button+button{border-left:var(--edge)}
+.acts button:hover{background:var(--ink);color:var(--panel)}
+.acts button:disabled{background:var(--panel);color:var(--muted);cursor:default}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);margin:0}
+.facts dt,.facts dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.facts dt{color:var(--muted);padding-right:10px}
+.facts dd{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.addbar{position:sticky;top:0;z-index:2;background:var(--panel);padding:0 20px 12px;border-bottom:var(--edge)}
 .addbar .meta{margin:2px 0 10px}
-#addMsg{min-height:18px;margin:6px 0 0}
-.combine+#addMsg:empty{display:none}
-.lh{font-size:14px;margin:4px 0}
-.lots{list-style:none;padding:0;margin:0 0 14px;border-top:1px solid var(--line)}
+.addbar+.cell{border-top:0}
+.lh{font-size:26px;margin:0 0 6px}
+.lots{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
 .lots li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .lots b,.lots .meta{display:block}
-.x{background:none;border:0;color:var(--accent);font-size:13px;font-weight:600;min-height:40px}
-#panel.adding{max-height:44%}
-.tool{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;margin:0 0 14px}
-.tool .row{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
-.tool output{font-variant-numeric:tabular-nums}
-.tool input[type=range]{width:100%;height:32px;margin:0 0 4px;accent-color:var(--site)}
-.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:10px}
-.nums span{display:block;font-size:12px;color:var(--muted)}
-.nums b{font-size:17px;font-variant-numeric:tabular-nums}
-.tool .sub{margin:10px 0}
-.btn2{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;min-height:40px}
-.btn2:disabled{opacity:.5;cursor:default}
-@media (min-width:820px){
-  #panel{top:0;bottom:0;left:0;right:auto;width:380px;max-height:none;border-radius:0;box-shadow:4px 0 24px rgba(0,0,0,.14);padding-top:12px}
-  #panel .grab{display:none}
-  .top{left:380px}
+.lots b{font-weight:600}
+.x{background:none;border:0;color:var(--accent);font-weight:600;text-decoration:underline;min-height:44px}
+@media (max-width:819px){
+  #panel.adding{max-height:44%}
+  #panel{opacity:.999}   /* a fully solid panel makes some browsers leave a blank strip at the top of the map */
+  .top{padding:env(safe-area-inset-top) 4px 0 16px;gap:0}
+  .brand{margin-right:auto}
+  .brand h1{font-size:28px}
+  .homeB span{display:none}
+  .bar-q{display:none}
+  .dim,#layersBtn{position:absolute;top:calc(100% + 13px);background:var(--panel);border:var(--edge)}
+  .dim{right:92px;border-right:0}
+  #layersBtn{right:10px;min-height:50px;width:85px}
+  .dim i{line-height:44px}
+  #layers{top:calc(var(--bar) + 70px);right:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100% - var(--bar) - 90px)}
+  .nums b{font-size:32px}
 }
-.maplibregl-popup-content{background:var(--panel);color:var(--ink);font-family:var(--font-body);font-size:13px;border-radius:10px;padding:10px 12px;max-width:240px}
-.maplibregl-popup-tip{display:none}
-.maplibregl-popup-close-button{color:var(--ink)}
-.maplibregl-popup-content b{display:block;margin-bottom:2px}
+@media (max-width:360px){.brand h1{font-size:24px}}
+@media (min-width:820px){
+  #panel{top:var(--bar);bottom:0;right:auto;width:380px;box-sizing:border-box;max-height:none;border-top:0;border-right:var(--edge)}
+  #panel .grab{display:none}
+  #find{overflow-y:auto;padding:0}
+  .pick{padding:18px 24px 6px;flex:none}
+  .cell,#detail>.cell:first-child{padding:12px 24px 14px}
+  .addbar{padding-top:16px;padding-left:24px;padding-right:24px}
+  .nums div:first-child{padding-left:24px}
+  .acts{order:9;position:sticky;bottom:0;margin-top:auto}
+}
+@media (max-width:980px) and (min-width:820px){.brand h1{font-size:28px}.top{gap:6px}.homeB span{display:none}}
 
-#about{position:fixed;inset:0;z-index:40;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center}
+#about{position:fixed;inset:0;z-index:40;background:rgba(40,39,39,.6);display:none;align-items:flex-end;justify-content:center}
 #about.open{display:flex}
-#about .sheet{background:var(--panel);width:min(640px,100%);max-height:88%;overflow-y:auto;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
-#about h2{font-family:var(--font-display);font-size:22px;margin:0 0 6px;font-weight:600}
-#about h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 6px}
+#about .sheet{background:var(--panel);border:var(--edge);box-sizing:border-box;width:min(680px,100%);max-height:88%;overflow-y:auto;padding:20px 24px calc(20px + env(safe-area-inset-bottom))}
+#about h2{font-size:38px;margin:0 0 8px}
+#about h3{font-size:26px;margin:22px 0 6px}
+#about .src{font-size:14px}
 #about p,#about li{max-width:62ch}
 #about ul{padding-left:18px;margin:6px 0}
-.close{position:sticky;top:0;float:right;z-index:1;width:40px;height:40px;margin:-6px -6px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:50%;padding:0;font-size:16px;line-height:1}
-@media (min-width:820px){#about{align-items:center}#about .sheet{border-radius:16px}}
+.close{position:sticky;top:0;float:right;z-index:1;width:44px;height:44px;margin:-6px -8px 0 8px;background:var(--panel);border:2px solid var(--ink);padding:0;font-size:16px;line-height:1}
+@media (min-width:820px){#about{align-items:center}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600&family=Instrument+Serif&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
 </head>
 <body>
 <div id="map" role="application" aria-label="Map of redevelopment sites"></div>
 
 <div class="top" id="mapTop" hidden>
-  <div class="brand"><h1 id="brandName">PROJECT: Sandbox</h1><p id="brandSub">Downtown Columbus</p></div>
+  <div class="brand"><h1 id="brandName">PROJECT: Sandbox</h1></div>
   <button class="tbtn homeB" id="homeBtn" aria-label="Home page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3.5 21 11M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg><span>Home</span></button>
-  <button class="tbtn dim" id="dimBtn" aria-label="Switch to 3D view">3D</button>
-  <div class="tools">
-    <button class="tbtn" id="layersBtn" aria-expanded="false" aria-controls="layers">Layers</button>
-    <button class="tbtn" id="aboutBtn">About</button>
-  </div>
+  <div class="bar-q" id="barQ"></div>
+  <button class="tbtn dim" id="dimBtn" aria-label="Switch to 3D view"><i>2D</i><i>3D</i></button>
+  <button class="tbtn" id="layersBtn" aria-expanded="false" aria-controls="layers">Layers</button>
+  <button class="tbtn" id="aboutBtn">About</button>
 </div>
 <div id="layers" role="group" aria-label="Map layers">
   <h2>Layers</h2>
@@ -198,10 +223,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 <aside id="panel" aria-label="Site panel" hidden>
   <button class="grab" id="grab" aria-label="Shrink or expand this panel"></button>
   <div id="find">
-    <h2>Pick a site</h2>
-    <p class="meta" id="hint">Loading the map…</p>
-    <input type="search" id="q" placeholder="Street, owner or parcel number" aria-label="Search sites" autocomplete="off">
-    <div id="results"></div>
+    <div class="pick" id="pickBox">
+      <p id="brandSub">Downtown Columbus</p>
+      <h2>Pick a site</h2>
+      <p id="hint">Loading the map…</p>
+      <div id="searchBox">
+        <input type="search" id="q" placeholder="Street, owner or parcel number" aria-label="Search sites" autocomplete="off">
+        <div id="results"></div>
+      </div>
+    </div>
   </div>
   <div id="detail"></div>
 </aside>
@@ -320,11 +350,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     return {type:'MultiPolygon',coordinates:out}}
 
   /* ---------- Camera ---------- */
-  function pad(){return isDesk()?{top:80,bottom:40,left:420,right:40}:{top:84,bottom:Math.min($('#panel').offsetHeight,innerHeight*.6)+(view==='site'?55:14),left:20,right:20}}
+  function pad(){return isDesk()?{top:36,bottom:40,left:40,right:64}:{top:66,bottom:Math.min($('#panel').offsetHeight,innerHeight*.6)+(view==='site'?95:14),left:20,right:20}}
   /* Keeps people near the lots. Zoomed out, the lots fill the view and it barely moves; zoomed in, any lot can sit mid-screen.
      Our own camera moves are free; only drags, pinches and scrolls are held back. */
   var auto=false, rest=null, SOUTH=.0035;   /* in 3D the map can move about 1,300 ft past the south edge */
-  function baseZoom(){return map.cameraForBounds(bounds,{padding:isDesk()?pad():{top:84,bottom:170,left:20,right:20},pitch:0,bearing:0}).zoom}
+  function baseZoom(){return map.cameraForBounds(bounds,{padding:isDesk()?pad():{top:66,bottom:170,left:20,right:20},pitch:0,bearing:0}).zoom}
   function shift(c){var p=pad(),k=360/(512*Math.pow(2,c.zoom)),ky=k*Math.cos(c.center.lat*Math.PI/180),a=c.bearing*Math.PI/180,
     x=(p.left-p.right)/2,y=(p.top-p.bottom)/2/Math.cos(c.pitch*Math.PI/180);
     return [(x*Math.cos(a)-y*Math.sin(a))*k,-(x*Math.sin(a)+y*Math.cos(a))*ky,k,ky,p]}
@@ -375,7 +405,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     el.innerHTML=hit.slice(0,30).map(function(f){var p=f.properties;return '<button class="res" data-k="'+p.KEY+'"><b>'+title(p)+'</b><span class="meta">'+size(p)+' open'+(w.some(function(x){return (p.ADDRESS+' '+road(p.ADDRESS||'')+' '+p.PARCELID).toUpperCase().indexOf(x)<0})?' · '+nice(p.OWNER):'')+'</span></button>'}).join('')
       +(hit.length>30?'<p class="meta">Showing the 30 largest of '+num(hit.length)+'.</p>':hit.length?'':'<p class="meta">Nothing matches. Try a street name, owner or parcel number.</p>')}
   $('#q').addEventListener('input',search);
-  $('#results').addEventListener('click',function(e){var b=e.target.closest('.res');if(b)go(b.dataset.k)});
+  $('#results').addEventListener('click',function(e){var b=e.target.closest('.res');if(!b)return;if(isDesk()){$('#q').value='';search()}go(b.dataset.k)});
+  document.addEventListener('click',function(e){if(isDesk()&&!e.target.closest('#searchBox'))$('#results').innerHTML=''});
+  $('#q').addEventListener('focus',search);
 
   /* ---------- Combining lots ---------- */
   var picked=[], adding=false, IDX={}, NB=[], OVER={}, MAX_LOTS=10;
@@ -429,18 +461,20 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     var pk=p.PZ==='A'?'Zone A: new stand-alone parking lots are not allowed':p.PZ==='B'?'Zone B: stand-alone parking lots can be approved':'';
     var head='<h2>'+(many?'Combined site: '+picked.length+' lots':title(p))+'</h2><p class="meta lead">'+(p.ACRES>=.1?p.ACRES.toFixed(2)+' acres':num(p.SF)+' sf')+' of open land'+(many?' · starting at '+title(first):p.UNITS>1?' · shared by '+num(p.UNITS)+' county records':'')+'</p>';
     var sameBtn=same.length?'<button class="btn2" id="same">Same owner: add '+same.length+(same.length===1?' lot':' lots')+'</button> ':'';
-    var list=many?'<h3 class="lh">Lots in this site</h3><ul class="lots">'+lots().map(function(f){var q=f.properties;return '<li><span><b>'+title(q)+'</b><span class="meta">'+size(q)+'</span></span><button class="x" data-k="'+q.KEY+'" aria-label="Remove '+title(q)+'">Remove</button></li>'}).join('')+'</ul>':'';
-    if(adding){$('#detail').innerHTML='<div class="addbar"><b>Tap neighboring lots to add them</b><p class="meta">'+(picked.length>=MAX_LOTS?'You have reached the '+MAX_LOTS+'-lot limit. Tap an added lot to remove it.':'Dashed outlines can be added, up to '+MAX_LOTS+' lots. Tap an added lot to remove it.')+'</p>'+sameBtn+'<button class="btn2 go" id="done">Done</button><p class="sub" id="addMsg" role="status"></p></div>'+head+list;
+    var list=many?'<div class="cell"><h3 class="lh">Lots in this site</h3><ul class="lots">'+lots().map(function(f){var q=f.properties;return '<li><span><b>'+title(q)+'</b><span class="meta">'+size(q)+'</span></span><button class="x" data-k="'+q.KEY+'" aria-label="Remove '+title(q)+'">Remove</button></li>'}).join('')+'</ul></div>':'';
+    if(adding){$('#detail').innerHTML='<div class="addbar"><b>Tap neighboring lots to add them</b><p class="meta">'+(picked.length>=MAX_LOTS?'You have reached the '+MAX_LOTS+'-lot limit. Tap an added lot to remove it.':'Dashed outlines can be added, up to '+MAX_LOTS+' lots. Tap an added lot to remove it.')+'</p>'+sameBtn+'<button class="btn2 go" id="done">Done</button><p class="sub" id="addMsg" role="status"></p></div><div class="cell">'+head+'</div>'+list;
       $('#done').addEventListener('click',function(){setAdding(false)});wire();return}
-    $('#detail').innerHTML='<button class="back" id="back">← Back to map</button>'+head
-      +'<div class="combine"><button class="btn2" id="add">Add lots</button> '+sameBtn+(many?'<button class="btn2" id="split">Back to one lot</button>':'')+'</div><p class="sub" id="addMsg" role="status"></p>'
-      +'<section class="tool" aria-label="Test a building size"><div class="row"><label for="fl">Floors</label><output id="flO"></output></div><input type="range" id="fl" min="'+p.MINF+'" max="'+MAX_FLOORS+'" step="1">'
+    $('#detail').innerHTML='<div class="cell"><button class="back" id="back">← Back to map</button>'+head
+      +(sameBtn||many?'<div class="combine">'+sameBtn+(many?'<button class="btn2" id="split">Back to one lot</button>':'')+'</div>':'')+'<p class="sub" id="addMsg" role="status"></p></div>'
+      +'<section class="tool cell" aria-label="Test a building size"><div class="row"><label for="fl">Floors</label><output id="flO"></output></div><input type="range" id="fl" min="'+p.MINF+'" max="'+MAX_FLOORS+'" step="1">'
       +'<div class="row"><label for="cv">Share of lot built on</label><output id="cvO"></output></div><input type="range" id="cv" min="20" max="100" step="5">'
-      +'<div class="row"><label for="rn">Annual rent per sf</label><output id="rnO"></output></div><input type="range" id="rn" min="'+RENT_MIN+'" max="'+RENT_MAX+'" step="0.1">'
-      +'<div class="nums"><div><span>Building size</span><b id="oSf"></b></div><div><span>Yearly rent potential</span><b id="oRent"></b></div></div><p class="sub" id="oUnits"></p>'
+      +'<div class="row"><label for="rn">Annual rent per sf</label><output id="rnO"></output></div><input type="range" id="rn" min="'+RENT_MIN+'" max="'+RENT_MAX+'" step="0.1"></section>'
+      +'<div class="nums"><div><span>Building size</span><b id="oSf"></b></div><div><span>Yearly rent potential</span><b id="oRent"></b></div></div>'
+      +'<div class="acts"><button id="add">Add lots</button><button id="side">Move building</button></div>'
+      +'<div class="cell under"><p class="sub" id="oUnits"></p>'
       +'<p class="sub">'+(z[0]?'<b>'+z[0]+'</b> ':'')+'This building is a size test, not an approved design.'+(p.SF<2000?' This piece is very small and probably can\'t hold a building by itself.':'')+'</p>'
-      +'<button class="btn2" id="side">Move building</button> <button class="btn2" id="near" aria-pressed="'+hideNear+'">'+(hideNear?'Show':'Hide')+' nearby buildings</button></section>'
-      +list+'<dl class="facts">'+(many?fact('Open land',num(p.SF)+' sf'+cleared())
+      +'<button class="btn2" id="near" aria-pressed="'+hideNear+'">'+(hideNear?'Show':'Hide')+' nearby buildings</button></div>'
+      +list+'<div class="cell"><dl class="facts">'+(many?fact('Open land',num(p.SF)+' sf'+cleared())
         +fact('County land value',p.LAND>0?money(p.LAND)+(lots().some(function(f){return cut(f.properties)})?'*<span class="sub">*For the whole parcels</span>':'')+(p.NOLAND?'<span class="sub">'+p.NOLAND+' of '+p.N+' lots have no single value listed</span>':''):'None listed')
       :fact('Open land',num(p.SF)+' sf'+(cut(p)?'*':'')+cleared()+(cut(p)?'<span class="sub">*Whole parcel: '+p.PARCEL_ACRES.toFixed(2)+' acres per the county</span>':''))
       +fact('Last recorded sale',p.SALEPRICE>0?money(p.SALEPRICE)+(yr?' ('+esc(yr)+')':'')+'<span class="sub">May be old, or include other property</span>':p.UNITS>1?'Varies by unit':'No price on record')
@@ -450,7 +484,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +fact('Starting rent','$'+AS.rent_psf_yr.toFixed(2)+' per sf per year<span class="sub">Based on the average apartment rent in ZIP 43215. New buildings often rent for more. See About for the math.</span>')
       +fact(many?'Parcel numbers':'Parcel number',many?lots().map(function(f){return esc(f.properties.PARCELID)}).join('<br>'):esc(p.PARCELID)+(p.UNITS>1?' and others':''))
       +(many?fact(p.OWNERS.length===1?'Owner':'Owners ('+p.OWNERS.length+')',p.OWNERS.map(function(o){return o?nice(o):'Multiple condo owners'}).join('<br>')):fact('Owner',p.OWNER?nice(p.OWNER):'Multiple owners'))+'</dl>'
-      +'<p class="note">Estimates for early study. Not an appraisal. To share this site, copy the page address.</p>';
+      +'<p class="note">Estimates for early study. Not an appraisal. To share this site, copy the page address.</p></div>';
     $('#fl').value=box.floors;$('#cv').value=box.cover;$('#rn').value=rent;
     $('#rn').addEventListener('input',function(e){rent=+e.target.value;numbers()});
     $('#fl').addEventListener('input',function(e){box.floors=+e.target.value;queue(false)});
@@ -509,13 +543,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     var dy=t.clientY-pull.y,dx=Math.abs(t.clientX-pull.x);if(Math.abs(dy)<6&&dx<6)return;
     if(Math.abs(dy)>dx&&(dy>0?pull.top<=0:P.offsetHeight<170)){e.preventDefault();dragStart(pull.y);dragMove(t.clientY)}pull=null},{passive:false});
   ['touchend','touchcancel'].forEach(function(n){$('#detail').addEventListener(n,function(){if(drag)dragEnd();pull=null})});
+  /* Computers: search sits in the title bar and the layers list in the side sheet. Phones, and open sites: search in the sheet, layers behind their button. */
+  function place(){var d=isDesk(),into=function(id,box){if($(id).parentNode!==$(box))$(box).appendChild($(id))};
+    into('#searchBox',d?'#barQ':'#pickBox');
+    if(d&&view!=='site')into('#layers','#find');else if($('#layers').parentNode!==document.body)document.body.insertBefore($('#layers'),$('#panel'));
+    $('#layersBtn').hidden=d&&view!=='site'}
+  window.matchMedia('(min-width:820px)').addEventListener('change',function(){place();setSheet(0);document.documentElement.style.setProperty('--sheet',isDesk()?'0px':$('#panel').offsetHeight+'px')});
   function chrome(v){setSheet(0);$('#home').hidden=(v!=='home');$('#mapTop').hidden=$('#panel').hidden=(v==='home');$('#layers').classList.remove('open');$('#layersBtn').setAttribute('aria-expanded',false);
-    $('#panel').classList.toggle('detail',v==='site');if(v!=='home')map.resize()}
+    $('#panel').classList.toggle('detail',v==='site');place();if(v!=='home')map.resize()}
   /* 2D or 3D: the map opens flat and a site opens in 3D; the button flips the one on screen. */
   var dim={map:false,site:true}, hideNear=false;
   function is3(){return !adding&&!!dim[view]}
   function showBuildings(){var d=is3(),solid=d&&bOutline&&!(view==='site'&&hideNear);vis('bldg3d',solid);vis('bldgO',bOutline&&!solid);vis('bldgX',bOutline);
-    $('#dimBtn').textContent=d?'2D':'3D';$('#dimBtn').setAttribute('aria-label','Switch to '+(d?'2D':'3D')+' view');$('#dimBtn').hidden=adding;rotation(d);showNames()}
+    $('#dimBtn').children[0].className=d?'':'on';$('#dimBtn').children[1].className=d?'on':'';$('#dimBtn').setAttribute('aria-label','Switch to '+(d?'2D':'3D')+' view');$('#dimBtn').hidden=adding;rotation(d);showNames()}
   function flip(){dim[view]=!dim[view];showBuildings();if(view==='site')return fitLot(cur);var c=map.getCenter(),z=map.getZoom();
     if(z<baseZ+.8)return fitAll(true);free();map.easeTo({center:c,zoom:z,pitch:is3()?50:0,bearing:is3()?-15:0,duration:700})}
   function vis(l,on){map.setLayoutProperty(l,'visibility',on?'visible':'none')}
@@ -585,8 +625,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
   route();
   window.addEventListener('hashchange',route);
-  window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
-  new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(document.fonts&&document.fonts.load)document.fonts.load('600 12px "Instrument Sans"').then(applyTheme,function(){});   /* street names are redrawn once the font is in */
   ['#openMap','#homePic'].forEach(function(i){$(i).addEventListener('click',function(){go('map')})});$('#homeBtn').addEventListener('click',function(){go('home')});
 
 

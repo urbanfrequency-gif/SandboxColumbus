@@ -162,3 +162,10 @@ North arrow (click for true north), then zoom, then info at the bottom right; sc
 
 ### v0.29.1
 Homepage title card smaller and lower.
+
+### v0.30
+Map page redesign: owner picked the title bar from mockup 3 and the side sheet from mockup 2.
+- Computers: title, Home, search, 2D/3D and About across the top; side sheet with Pick a site and the layers list, or the open site. Layers moves behind a button while a site is open (place() moves the search box and layers list).
+- Phones: title bar on top, 2D/3D and Layers on the map, search in the bottom sheet.
+- Same fonts, black lines, cream and dark red as the homepage; About window restyled. One light look for the whole site (dark mode removed).
+- Phone panel has opacity .999 on purpose: fully solid, some browsers left a blank strip at the top of the map.
