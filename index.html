@@ -173,7 +173,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   <label><span class="sw" style="background:var(--lot-prime)"></span><input type="checkbox" checked id="lyP"> Open land, 0.5+ acre</label>
   <label><span class="sw" style="background:var(--lot-infill)"></span><input type="checkbox" checked id="lyI"> Open land, 0.1 to 0.5 acre</label>
   <label><span class="sw" style="background:var(--lot-small)"></span><input type="checkbox" checked id="lyS"> Open land, under 0.1 acre</label>
-  <label><span class="sw" style="background:var(--bldg)"></span><input type="checkbox" id="lyB"> Existing buildings</label>
+  <label><span class="sw" style="background:var(--bldg)"></span><input type="checkbox" checked id="lyB"> Existing buildings</label>
   <label><span class="sw" style="background:linear-gradient(135deg,var(--park) 50%,var(--water) 50%)"></span><input type="checkbox" checked id="lyL"> Parks and water</label>
   <label class="off"><span class="sw" style="background:none"></span><input type="checkbox" disabled> Neighborhood overlay<span class="sub2">coming</span></label>
   <p class="legend-note">Colors show the size of each open piece. Gaps are streets, or buildings when that layer is off. Parks and water © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
@@ -265,7 +265,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   var FT_FLOOR=11.5, MAX_FLOORS=20, START_COVER=70;
   var LOTS=[], BY={}, AS=null, ready=false, view='', cur=null, bounds=null;
   var box={floors:3,cover:START_COVER,side:0};
-  var bOutline=false, rent=0;
+  var bOutline=true, rent=0;
   var RENT_MIN=15, RENT_MAX=48;
 
   var map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')||'#eef0f2'}}]},
