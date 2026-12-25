@@ -66,3 +66,6 @@ To check: footprint 3708 (near Nationwide and High) is 639 ft in county data, 48
 - scripts/trim_buildings.py keeps only buildings inside the outline around all lots plus 200 ft: 1,016 of 3,917. No lots changed. buildings.geojson is 1.0 MB (171 KB compressed).
 - Order: simple footprints (commit b3025d6), trim_buildings.py, lidar_buildings.py, merge_lidar.py. "No match" lines from the merge are mostly trimmed buildings.
 - Footprint 3520 (39.97189, -83.00433, beside North Market) stays at the county's 314 ft: likely the Merchant Building, started after the 2022 flight.
+
+## v0.15 (Dec 24, 2026)
+Owner request: combined sites can hold up to 10 lots (was 7). MAX_LOTS in index.html.

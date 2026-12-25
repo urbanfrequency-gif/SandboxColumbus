@@ -333,7 +333,7 @@ h2.sec{font-family:var(--font-display);font-weight:600;font-size:24px;margin:30p
   $('#results').addEventListener('click',function(e){var b=e.target.closest('.res');if(b)go(b.dataset.k)});
 
   /* ---------- Combining lots ---------- */
-  var picked=[], adding=false, IDX={}, NB=[], OVER={}, MAX_LOTS=7;
+  var picked=[], adding=false, IDX={}, NB=[], OVER={}, MAX_LOTS=10;
   function lots(){return picked.map(function(k){return BY[k]})}
   function near(k){return NB[IDX[k]].map(function(i){return LOTS[i].properties.KEY})}
   function overlaps(k,list){return list.some(function(q){return OVER[k+'|'+q]})}
