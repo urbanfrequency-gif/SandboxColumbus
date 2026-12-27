@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PROJECT: Sandbox</title>
 <!-- Link preview for LinkedIn, texts and similar. The addresses must be full ones on the public site. -->
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="description" content="See open land in downtown Columbus and test what can be built on it.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PROJECT: Sandbox">
@@ -157,6 +159,30 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .shp input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
 .shp:disabled{opacity:.45}
 #shpMsg{margin:0 0 14px}
+/* Share: button in the site panel, dialog, and the line shown when someone opens a shared building */
+.shareB{float:right;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;margin:-2px 0 0 12px;border:2px solid var(--ink);background:var(--panel);font-weight:600;font-size:15px}
+.got{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--panel);padding:4px 20px;font-size:15px}
+.got button{color:inherit;background:none;border:0;padding:0;min-height:40px;text-decoration:underline;white-space:nowrap}
+.got button:focus-visible{outline-color:var(--panel)}
+#share{position:fixed;inset:0;z-index:40;background:rgba(40,39,39,.6);display:none;align-items:flex-end;justify-content:center}
+#share.open{display:flex}
+#share .box{background:var(--panel);border:var(--edge);border-width:3px 0 0;box-sizing:border-box;width:100%;max-height:100%;overflow-y:auto}
+#share .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 12px 12px 20px;border-bottom:var(--edge)}
+#share h2,#share h3{font-family:var(--font-display);font-weight:400;line-height:1.1;margin:0}
+#share h2{font-size:30px}#share h3{font-size:28px;margin:0 0 4px}
+#share .close{position:static;float:none;margin:0}
+#share img{display:block;width:100%;height:auto;aspect-ratio:600/280;border-bottom:var(--edge)}
+#share img[hidden],#share .more[hidden]{display:none}
+#share .bd{padding:14px 20px calc(20px + env(safe-area-inset-bottom))}
+#share .ck{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0 8px;cursor:pointer}
+#share .ck input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+#share .ln{display:flex;border:2px solid var(--ink)}
+#share .ln input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:0 12px;text-overflow:ellipsis}
+#share .ln button{min-height:46px;min-width:112px;padding:0 14px;border:0;border-left:2px solid var(--ink);background:var(--accent);color:var(--accent-ink);font-weight:600;white-space:nowrap}
+#share .more{display:block;width:100%;margin-top:10px;font-size:16px}
+#share .st{min-height:20px;margin:8px 0 0}
+@media (hover:hover){.shareB:hover,#share .ln button:hover{background:var(--ink);color:var(--panel)}}
+@media (min-width:560px){#share{align-items:center}#share .box{width:460px;border-width:3px}}
 /* Apartment mix: one bar, three handles. Each handle is a real range input, so the keyboard works too. */
 .mix{position:relative;height:44px;margin:4px 0 6px}
 .mix .bar{position:absolute;inset:6px 0;display:flex;border:var(--edge)}
@@ -317,6 +343,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   </div>
 </main>
 
+<div id="share" role="dialog" aria-modal="true" aria-labelledby="shareT">
+  <div class="box">
+    <div class="hd"><h2 id="shareT">Share this site</h2><button class="close" id="shareClose" aria-label="Close">✕</button></div>
+    <img id="sharePic" alt="" hidden>
+    <div class="bd"><h3 id="shareName"></h3><p class="sub" id="shareNums"></p>
+      <label class="ck"><input type="checkbox" id="shareSet" checked> Include my building settings</label>
+      <div class="ln"><input id="shareUrl" readonly aria-label="Link to this site"><button id="shareCopy">Copy link</button></div>
+      <button class="btn2 more" id="shareMore" hidden>Text, email or post it</button>
+      <p class="sub st" id="shareSt" role="status"></p></div>
+  </div>
+</div>
+
 <div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT">
   <div class="sheet">
     <button class="close" id="aboutClose" aria-label="Close">✕</button>
@@ -360,7 +398,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   var FT_FLOOR=11.5, MAX_FLOORS=20, START_COVER=65;
   var LOTS=[], BY={}, AS=null, ready=false, view='', cur=null, bounds=null;
   var box={floors:3,cover:START_COVER,side:0};
-  var SHAPE='box', custom=false, tiny=false;   /* building shape and open drop-down carry over from site to site */
+  var SHAPE='box', custom=false, tiny=false, shared=false, DEF_CUTS=[];   /* building shape and open drop-down carry over from site to site */
   var SHAPES=[['box','Box','M2 3H22V17H2Z'],['court','Courtyard','M2 3H22V17H15V9H9V17H2Z'],['tower','Tower','M2 3H22V10H14V17H2ZM2 10H14M9 3V10']];
   var bOutline=true, rent=0, CUTS=[40,80,95], MIXC=['#a32c20','#d0685c','#e9aaa2','#f8e0dc'];   /* where the apartment-mix handles sit, in percent */
   var RENT_MIN=15, RENT_MAX=48;
@@ -530,8 +568,32 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function siteHash(){return picked.map(function(k,i){return i?k.slice(2):k}).join('--')}
   function parseHash(h){var ks=uniq(h.split('--').map(function(k,i){return i?'p-'+k:k})).filter(function(k){return BY[k]}).slice(0,MAX_LOTS),ok=[];
     ks.forEach(function(k){if(!overlaps(k,ok))ok.push(k)});return connected(ok)}
+  /* A shared link can carry the building: #p-<parcel>&floors=5&share=65&rent=32.2&shape=court&mix=40,80,95&side=0. Anything odd in it is ignored. */
+  function settings(){return '&floors='+box.floors+'&share='+box.cover+'&rent='+rent+'&shape='+SHAPE+'&mix='+CUTS.join(',')+'&side='+box.side}
+  function useSettings(list){var v={},any=false;(list||[]).forEach(function(x){var k=x.split('=');v[k[0]]=k[1]||''});
+    function n(k,lo,hi,step){if(!/^\d+(\.\d+)?$/.test(v[k]||''))return null;any=true;return Math.min(hi,Math.max(lo,Math.round(+v[k]/step)*step))}
+    var f=n('floors',cur.properties.MINF,MAX_FLOORS,1),c=n('share',20,100,5),d=n('side',0,3,1),r=n('rent',RENT_MIN,RENT_MAX,.01);
+    if(f!==null)box.floors=f;if(c!==null)box.cover=c;if(d!==null)box.side=d;if(r!==null)rent=Math.round(r*100)/100;
+    if(SHAPES.some(function(x){return x[0]===v.shape})){SHAPE=v.shape;any=true}
+    var m=(v.mix||'').split(',').map(Number);if(m.length===3&&v.mix&&m.every(function(x,i){return x>=(i?m[i-1]:0)&&x<=100&&x%5===0})){CUTS=m;any=true}
+    return any}
+  function shareLink(){var b=document.querySelector('meta[property="og:url"]').content;return b+'#'+siteHash()+($('#shareSet').checked?settings():'')}
+  /* Picture for the dialog: the map around the building as it looks now. */
+  function snap(done){map.once('render',function(){try{var c=map.getCanvas(),k=c.width/c.clientWidth,b=bbox(cur.geometry),p=map.project([(b[0]+b[2])/2,(b[1]+b[3])/2]),w=Math.min(600,c.clientWidth),h=w*280/600,o=document.createElement('canvas');
+      o.width=w*k;o.height=h*k;var x=Math.max(0,Math.min(c.clientWidth-w,p.x-w/2)),y=Math.max(0,Math.min(c.clientHeight-h,p.y-h*.55));
+      o.getContext('2d').drawImage(c,x*k,y*k,w*k,h*k,0,0,o.width,o.height);done(o.toDataURL('image/jpeg',.88))}catch(e){done('')}});map.triggerRepaint()}
+  function openShare(){$('#shareSet').checked=true;$('#shareSt').textContent='';$('#shareCopy').textContent='Copy link';
+    $('#shareName').textContent=$('#detail h2').textContent;
+    $('#shareNums').textContent=box.floors+(box.floors===1?' floor':' floors')+', '+$('#cusO').textContent.split(',')[0]+', '+$('#oSf').textContent+', '+$('#oHomes').textContent+($('#oHomes').textContent==='1'?' apartment':' apartments');
+    $('#shareUrl').value=shareLink();$('#shareMore').hidden=!(navigator.share&&window.matchMedia('(pointer:coarse)').matches);
+    var im=$('#sharePic');im.hidden=true;snap(function(d){if(d){im.src=d;im.alt='Test building on '+$('#shareName').textContent;im.hidden=false}});
+    $('#share').classList.add('open');$('#shareCopy').focus()}
+  function closeShare(){if(!$('#share').classList.contains('open'))return;$('#share').classList.remove('open');if($('#shareBtn'))$('#shareBtn').focus()}
+  function copied(ok){$('#shareCopy').textContent=ok?'Copied':'Copy link';$('#shareSt').textContent=ok?'':'Your browser blocked copying. The link is selected, so you can copy it yourself.'}
+  function copyLink(){var f=$('#shareUrl'),old=function(){f.focus();f.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}copied(ok)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(f.value).then(function(){copied(true)},old);else old()}
   function say(t){$('#addMsg').textContent=t}
-  function setPicked(list,msg){picked=list;cur=combine();box.floors=Math.max(box.floors,cur.properties.MINF);history.replaceState(null,'','#'+siteHash());renderDetail();paintSite();if(msg)say(msg)}
+  function setPicked(list,msg){shared=false;picked=list;cur=combine();box.floors=Math.max(box.floors,cur.properties.MINF);history.replaceState(null,'','#'+siteHash());renderDetail();paintSite();if(msg)say(msg)}
   function toggleLot(k){var i=picked.indexOf(k);
     if(i>=0){if(picked.length===1)return say('A site needs at least one lot.');var left=connected(picked.filter(function(x){return x!==k})),gone=picked.length-left.length;
       return setPicked(left,gone>1?'Removed '+gone+' lots. Some were only connected through the one you tapped.':'Lot removed.')}
@@ -559,7 +621,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     var list=many?'<div class="cell"><h3 class="lh">Lots in this site</h3><ul class="lots">'+lots().map(function(f){var q=f.properties;return '<li><span><b>'+title(q)+'</b><span class="meta">'+size(q)+'</span></span><button class="x" data-k="'+q.KEY+'" aria-label="Remove '+title(q)+'">Remove</button></li>'}).join('')+'</ul></div>':'';
     if(adding){$('#detail').innerHTML='<div class="addbar"><b>Tap neighboring lots to add them</b><p class="meta">'+(picked.length>=MAX_LOTS?'You have reached the '+MAX_LOTS+'-lot limit. Tap an added lot to remove it.':'Dashed outlines can be added, up to '+MAX_LOTS+' lots. Tap an added lot to remove it.')+'</p>'+sameBtn+'<button class="btn2 go" id="done">Done</button><p class="sub" id="addMsg" role="status"></p></div><div class="cell">'+head+'</div>'+list;
       $('#done').addEventListener('click',function(){setAdding(false)});wire();return}
-    $('#detail').innerHTML='<div class="cell"><button class="back" id="back">← Back to map</button>'+head
+    $('#detail').innerHTML=(shared?'<div class="got"><span>Someone shared this building with you</span><button id="fresh">Start fresh</button></div>':'')
+      +'<div class="cell"><button class="shareB" id="shareBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v8.5h14V12"/></svg>Share</button><button class="back" id="back">← Back to map</button>'+head
       +(sameBtn||many?'<div class="combine">'+sameBtn+(many?'<button class="btn2" id="split">Back to one lot</button>':'')+'</div>':'')+'<p class="sub" id="addMsg" role="status"></p></div>'
       +'<section class="tool cell" aria-label="Test a building size"><div class="row"><label for="fl">Floors</label><output id="flO"></output></div><input type="range" id="fl" min="'+p.MINF+'" max="'+MAX_FLOORS+'" step="1">'
       +'<div class="row"><label for="cv">Share of lot built on</label><output id="cvO"></output></div><input type="range" id="cv" min="20" max="100" step="5">'
@@ -585,7 +648,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +fact('Starting rent','$'+AS.rent_psf_yr.toFixed(2)+' per sf per year')
       +fact(many?'Parcel numbers':'Parcel number',many?lots().map(function(f){return esc(f.properties.PARCELID)}).join('<br>'):esc(p.PARCELID)+(p.UNITS>1?' and others':''))
       +(many?fact(p.OWNERS.length===1?'Owner':'Owners ('+p.OWNERS.length+')',p.OWNERS.map(function(o){return o?nice(o):'Multiple condo owners'}).join('<br>')):fact('Owner',p.OWNER?nice(p.OWNER):'Multiple owners'))+'</dl>'
-      +'<p class="note">Estimates for early study. Not an appraisal. To share this site, copy the page address.</p></div>';
+      +'<p class="note">Estimates for early study. Not an appraisal.</p></div>';
     $('#fl').value=box.floors;$('#cv').value=box.cover;$('#rn').value=rent;
     $('#rn').addEventListener('input',function(e){rent=+e.target.value;numbers()});
     $('#fl').addEventListener('input',function(e){box.floors=+e.target.value;queue()});
@@ -595,6 +658,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     $('#shp').addEventListener('change',function(e){SHAPE=e.target.value;queue()});
     $('#cus').addEventListener('toggle',function(){custom=this.open});
     $('#side').addEventListener('click',function(){box.side=(box.side+1)%4;queue()});
+    $('#shareBtn').addEventListener('click',openShare);
+    if(shared)$('#fresh').addEventListener('click',function(){SHAPE='box';CUTS=DEF_CUTS.slice();rent=AS.rent_psf_yr;history.replaceState(null,'','#'+siteHash());showSite(picked)});
     $('#back').addEventListener('click',function(){go('map')});
     $('#add').addEventListener('click',function(){setAdding(true)});
     if(many)$('#split').addEventListener('click',function(){setPicked(picked.slice(0,1));fitLot(cur)});
@@ -683,11 +748,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function showMap(){var was=view;view='map';cur=null;picked=[];stopAdding();chrome('map');$('#brandSub').textContent=C.area;if(!ready)return;
     vis('box',false);showBuildings();map.setFilter('bldg3d',null);map.setFilter('sel',['==',['get','KEY'],'']);fitAll(was==='site')}
   function stopAdding(){adding=false;$('#panel').classList.remove('adding');if(ready){vis('pick',false);map.setFilter('nb',['==',['get','KEY'],''])}}
-  function showSite(list){if(!ready)return;stopAdding();picked=list;cur=combine();view='site';hideNear=false;box={floors:cur.properties.MINF,cover:START_COVER,side:0};
+  function showSite(list,set){if(!ready)return;stopAdding();picked=list;cur=combine();view='site';hideNear=false;box={floors:cur.properties.MINF,cover:START_COVER,side:0};shared=useSettings(set);
     renderDetail();chrome('site');$('#detail').scrollTop=0;
     vis('box',true);showBuildings();paintSite();fitLot(cur)}
   function route(){var h=location.hash.replace('#','').toLowerCase();
-    if(!h||h==='home')showHome();else{var l=h.indexOf('p-')===0?parseHash(h):[];if(l.length)showSite(l);else showMap()}}
+    if(!h||h==='home')showHome();else{var q=h.split('&'),l=h.indexOf('p-')===0?parseHash(q[0]):[];if(l.length)showSite(l,q.slice(1));else showMap()}}
 
   function baseLayers(m,flat,land,streets){
     m.addSource('flat',{type:'geojson',data:flat});
@@ -735,7 +800,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     $('#dimBtn').addEventListener('click',flip);ready=true;route()}
 
   Promise.all(['lots.geojson','assumptions.json','buildings.geojson','neighbors.json','land.geojson','streets.geojson','flat.geojson'].map(function(u){return fetch(C.dataPath+u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}))
-  .then(function(d){LOTS=d[0].features;AS=d[1];rent=AS.rent_psf_yr;CUTS=[0,1,2].map(function(i){return AS.units.slice(0,i+1).reduce(function(t,u){return t+u.share},0)});var b=[1e9,1e9,-1e9,-1e9];
+  .then(function(d){LOTS=d[0].features;AS=d[1];rent=AS.rent_psf_yr;CUTS=[0,1,2].map(function(i){return AS.units.slice(0,i+1).reduce(function(t,u){return t+u.share},0)});DEF_CUTS=CUTS.slice();var b=[1e9,1e9,-1e9,-1e9];
     NB=d[3].nb;LOTS.forEach(function(f,i){IDX[f.properties.KEY]=i});d[3].over.forEach(function(o){var a=LOTS[o[0]].properties.KEY,b=LOTS[o[1]].properties.KEY;OVER[a+'|'+b]=OVER[b+'|'+a]=1});
     LOTS.forEach(function(f){BY[f.properties.KEY]=f;var q=bbox(f.geometry);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
     bounds=[[b[0],b[1]],[b[2],b[3]]];$('#aboutLede').textContent=C.about;$('#hint').textContent='Tap any colored piece to test a building on it.';
@@ -753,7 +818,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   $('#layersBtn').addEventListener('click',function(){this.setAttribute('aria-expanded',$('#layers').classList.toggle('open'))});
   var ab=$('#about');['#aboutBtn','#aboutBtn2'].forEach(function(i){$(i).addEventListener('click',function(){ab.classList.add('open')})});
   $('#aboutClose').addEventListener('click',function(){ab.classList.remove('open')});ab.addEventListener('click',function(e){if(e.target===ab)ab.classList.remove('open')});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){ab.classList.remove('open');$('#layers').classList.remove('open')}});
+  $('#shareClose').addEventListener('click',closeShare);$('#share').addEventListener('click',function(e){if(e.target===this)closeShare()});
+  $('#shareSet').addEventListener('change',function(){$('#shareUrl').value=shareLink();$('#shareCopy').textContent='Copy link'});
+  $('#shareCopy').addEventListener('click',copyLink);
+  $('#shareMore').addEventListener('click',function(){navigator.share({title:'PROJECT: Sandbox',text:$('#shareName').textContent+': '+$('#shareNums').textContent,url:$('#shareUrl').value}).catch(function(){})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeShare();ab.classList.remove('open');$('#layers').classList.remove('open')}});
 })();
 </script>
 </body>

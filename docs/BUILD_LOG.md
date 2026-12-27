@@ -217,3 +217,8 @@ Small-lot note under the building shapes now reads "This lot is too small for cu
 
 ### v0.33.9 (Dec 27, 2026)
 Link preview for LinkedIn, texts and similar (owner request): title, one line and img/share.jpg (1200 x 630). Works once it is on the public site, since the picture address points there. Every link shows the same preview, because the part after # is never sent to the site that builds the preview.
+
+## v0.34 (Dec 27, 2026) Share button and tab icon
+- Share button in the site panel (owner approved the mockup). The dialog shows a picture of the building, its numbers, a link and, on phones that support it, the phone's own share menu. Links always point to the public site.
+- "Include my building settings" adds floors, share, rent, shape, mix and side to the link: `#p-<parcel>&floors=5&share=65&rent=32.2&shape=court&mix=40,80,95&side=0`. Odd values are ignored or pulled into range. A link with settings shows "Someone shared this building with you" and "Start fresh".
+- Browser tab icon: an original sandcastle (img/icon.svg, img/icon-180.png for phones). The owner asked for a Minecraft-style sand block; drew an original one instead.

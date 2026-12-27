@@ -31,6 +31,8 @@ try:
     check('apartment types add up',sum(int(x.split()[0].replace(',','')) for x in g.eval_on_selector_all('#mk span','a=>a.map(e=>e.textContent)'))==n('#oHomes'))
     z=n('#oSf'); g.click('#cus summary'); g.wait_for_timeout(300); [g.check(f'#shp input[value={k}]') or g.wait_for_timeout(300) for k in ('court','tower','box')] if not g.is_disabled('#shp input') else None; check('shape changes the picture, not the size',n('#oSf')==z and not g.errs)
     g.click('#add'); g.wait_for_timeout(1200); check('add-lots mode opens',g.is_visible('#done')); g.click('#done'); g.wait_for_timeout(800)
+    s=page('shared',390,844,'#'+key+'&floors=12&share=50&rent=40&shape=court&mix=20,60,90&side=1'); v=[s.input_value(x) for x in ('#fl','#cv','#rn')]+[s.locator('#mix input').nth(1).input_value()]; check('shared link opens the same building',v==['12','50','40','60'] and s.is_visible('.got'))
+    s.click('#shareBtn'); check('share link carries the settings',s.input_value('#shareUrl').endswith('#'+key+'&floors=12&share=50&rent=40&shape=court&mix=20,60,90&side=1')); s.click('#shareClose'); s.click('#fresh'); check('start fresh clears it',s.input_value('#cv')=='65' and not s.is_visible('.got'))
     page('desktop',1200,760,'#'+key); b.close()
 finally: srv.kill(); shutil.rmtree(R)
 print('screenshots in',out); sys.exit(bool(bad))
