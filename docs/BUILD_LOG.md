@@ -234,3 +234,6 @@ Short phone windows (for example the preview inside the Claude app, about 450 px
 
 ### v0.34.4 (Dec 27, 2026)
 The menu could still cover the site after v0.34.3 (owner report). fitBounds ignores the 3D tilt, so sites landed too low. fitLot() now places the lot at a set spot on the tilted map, a little below the middle of the open area. The lot is placed again when the menu or the window changes size, until the visitor moves the map. A menu height set by dragging is dropped when the window height changes by 70 px or more. Tested: 5 lots x 6 window sizes, menu up and down, window shrinking. Only miss: windows about 340 px tall.
+
+### v0.34.5 (Dec 27, 2026)
+Smoother zoom when a site opens (owner report). The keep-in-view step from v0.34.4 restarted the zoom about 0.3 seconds in; now it waits for a move to finish and only acts if the open map area really changed. Gentler start and stop, 1.1 seconds. The map draws at 2x sharpness at most, which is lighter for phones with 3x screens.

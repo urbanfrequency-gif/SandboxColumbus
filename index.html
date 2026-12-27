@@ -416,7 +416,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   var RENT_MIN=15, RENT_MAX=48;
 
   var map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')||'#eef0f2'}}]},
-    center:C.center,zoom:C.zoom,minZoom:11,maxZoom:20,maxPitch:62,attributionControl:false,dragRotate:false,pitchWithRotate:true});
+    center:C.center,zoom:C.zoom,minZoom:11,maxZoom:20,maxPitch:62,pixelRatio:Math.min(devicePixelRatio||1,2),attributionControl:false,dragRotate:false,pitchWithRotate:true});
   map.touchZoomRotate.disableRotation();
   /* Bottom right, from the bottom up: info, zoom, north arrow. Scale bar at the bottom left of the map. */
   map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Data: '+C.source}),'bottom-right');
@@ -500,15 +500,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   map.transformCameraUpdate=hold;
   function fitAll(anim){free();if(!is3()){map.fitBounds(bounds,{padding:pad(),duration:anim?700:0,pitch:0,bearing:0});return}
     var c=map.cameraForBounds(bounds,{padding:pad(),pitch:0,bearing:0});map.easeTo({center:c.center,zoom:c.zoom+(isDesk()?.35:.5),pitch:50,bearing:-15,duration:anim?700:0})}
-  function fitLot(f,flat){moved=false;free();var b=bbox(f.geometry);if(flat||!is3()){map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:17,duration:700,pitch:0,bearing:0});return}
+  function fitLot(f,flat){moved=false;fitFor=room();free();var b=bbox(f.geometry);if(flat||!is3()){map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:17,duration:700,pitch:0,bearing:0});return}
     /* The tilt shifts things on screen, so the lot is placed by its spot on the tilted map: a little below the middle of the open area, leaving room for the building to rise. */
     var p=pad(),W=map.getContainer().clientWidth,H=map.getContainer().clientHeight,small=cur.properties.SF<20000,big=small?16.6:17.2,turn=map.getPitch()>20?map.getBearing():-25,
       cam=map.cameraForBounds([[b[0],b[1]],[b[2],b[3]]],{padding:p,maxZoom:big,bearing:turn}),y=p.top+(H-p.top-p.bottom)*(isDesk()?.55:.58);
-    map.easeTo({center:[(b[0]+b[2])/2,(b[1]+b[3])/2],zoom:cam?Math.max(14.5,cam.zoom):16,pitch:small?48:56,bearing:turn,offset:[(p.left-p.right)/2,y-H/2],duration:900})}
+    map.easeTo({center:[(b[0]+b[2])/2,(b[1]+b[3])/2],zoom:cam?Math.max(14.5,cam.zoom):16,pitch:small?48:56,bearing:turn,offset:[(p.left-p.right)/2,y-H/2],duration:1100,easing:function(t){return t*t*(3-2*t)}})}
   /* Keep the lot in view when the menu or the window changes size, until the visitor moves the map. */
-  var moved=false,settling=0;
+  var moved=false,settling=0,fitFor='';
+  function room(){var p=pad(),c=map.getContainer();return [c.clientWidth,c.clientHeight,p.bottom]}
   map.on('movestart',function(e){if(e.originalEvent)moved=true});
-  function settle(){clearTimeout(settling);settling=setTimeout(function(){if(view!=='site'||!cur||moved||drag)return;var p=pad();if(map.getContainer().clientHeight-p.top-p.bottom>90)fitLot(cur,adding)},220)}
+  function settle(){clearTimeout(settling);settling=setTimeout(function(){if(view!=='site'||!cur||moved||drag)return;
+    if(map.isMoving())return settle();   /* never cut into a move that is under way: that makes the zoom stutter */
+    var now=room();if(now.every(function(v,i){return Math.abs(v-fitFor[i])<8}))return;var p=pad();if(map.getContainer().clientHeight-p.top-p.bottom>90)fitLot(cur,adding)},220)}
   map.on('resize',settle);
   function rotation(on){if(on){map.dragRotate.enable();map.touchZoomRotate.enableRotation()}else{map.dragRotate.disable();map.touchZoomRotate.disableRotation()}}
 
