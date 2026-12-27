@@ -192,3 +192,6 @@ One name per owner (owner request: Capital Square Ltd and Capitol Square Ltd are
 
 ### v0.33.1 (Dec 27, 2026)
 Removed the "Parking or retail floors" slider (owner request). Every floor now counts as housing; About says so. At the old setting of "None" the numbers are the same.
+
+### v0.33.2 (Dec 27, 2026)
+Stepped shape replaced by a plain box, now the default (owner request). Order: Box, Courtyard, Tower. The box goes straight up and spreads the same floor area evenly over all floors, so it still matches the building size shown. Small or narrow lots use the same box.

@@ -343,8 +343,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   var FT_FLOOR=11.5, MAX_FLOORS=20, START_COVER=65;
   var LOTS=[], BY={}, AS=null, ready=false, view='', cur=null, bounds=null;
   var box={floors:3,cover:START_COVER,side:0};
-  var SHAPE='court', custom=false, tiny=false;   /* building shape and open drop-down carry over from site to site */
-  var SHAPES=[['court','Courtyard','M2 3H22V17H15V9H9V17H2Z'],['tower','Tower','M2 3H22V10H14V17H2ZM2 10H14M9 3V10'],['step','Stepped','M2 3H22V17H2ZM5.5 5.5H18.5V14.5H5.5ZM9 8H15V12H9Z']];
+  var SHAPE='box', custom=false, tiny=false;   /* building shape and open drop-down carry over from site to site */
+  var SHAPES=[['box','Box','M2 3H22V17H2Z'],['court','Courtyard','M2 3H22V17H15V9H9V17H2Z'],['tower','Tower','M2 3H22V10H14V17H2ZM2 10H14M9 3V10']];
   var bOutline=true, rent=0, CUTS=[40,80,95], MIXC=['#a32c20','#d0685c','#e9aaa2','#f8e0dc'];   /* where the apartment-mix handles sit, in percent */
   var RENT_MIN=15, RENT_MAX=48;
 
@@ -376,8 +376,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     res.push([o].concat(p.slice(1).map(function(h){return clipRing(h,n,d)}).filter(function(h){return h.length>2&&ringArea(h)>.5})))});return res}
   /* Building size counted in full floors: whole up to full_floors, then half size. */
   function eqFloors(n){var q=AS.shape;return Math.min(n,q.full_floors)+q.upper*Math.max(0,n-q.full_floors)}
-  function hull(pts){pts=pts.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});function half(ps){var h=[];ps.forEach(function(p){while(h.length>1){var a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])<=0)h.pop();else break}h.push(p)});h.pop();return h}
-    return half(pts).concat(half(pts.slice().reverse()))}
   /* Draws the test building as stacked parts. Every shape has the same floor area, so the shape never changes the numbers.
      The outline is the chosen share of the lot at full width from one side; cutouts take part of it (AS.shape.fill). */
   function massing(f,share,side,floors,shape){
@@ -400,19 +398,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     var P=total*share*AS.shape.fill,T=P*AS.shape.upper,F=AS.shape.full_floors,low=Math.min(floors,F),out=slab(ps,n,total*share),d=ext(out,n),w=ext(out,t),parts=null;
     var small=total<6000||d[1]-d[0]<50||w[1]-w[0]<60;
     function ok(q,w){return Math.abs(area(q)-w)<.02*w}
-    if(!small&&shape==='step'){
-      var q=floors>F?1.1355:1.062,k=Math.min(floors>F?5:floors-1,floors),tiers=[],left=P*eqFloors(floors)-q*P*k,m=floors-k;
-      if(!k)tiers=[[P,0,floors]];
-      else if(floors>F){var r=left/m,k1=Math.ceil(m/2);tiers=[[q*P,0,k],[1.28*r,k,k+k1],[(left-1.28*r*k1)/(m-k1),k+k1,floors]]}
-      else tiers=[[q*P,0,k],[left,k,floors]];
-      var g=slab(ps,n,tiers[0][0]),H=hull([].concat.apply([],g.map(function(p){return p[0]}))),E=H.map(function(p,i){var z=H[(i+1)%H.length],l=Math.hypot(z[0]-p[0],z[1]-p[1])||1,v=[(z[1]-p[1])/l,-(z[0]-p[0])/l];return [v,v[0]*p[0]+v[1]*p[1]]});
-      var inset=function(e){return E.reduce(function(q,x){return clip(q,x[0],x[1]-e)},g)};
-      parts=tiers.map(function(x,i){return {g:i?solve(function(m){return inset(-m)},-Math.hypot(d[1]-d[0],w[1]-w[0]),0,x[0]):g,w:x[0],b:x[1],t:x[2]}})}
-    else if(!small){
+    if(!small&&shape!=='box'){
       var mid=d[0]+(d[1]-d[0])*.45,front=clip(out,n,mid),back=clip(out,neg(n),-mid);if(!back.length)back=front;var e=ext(back,t),full=e[1]-e[0];
       var base=solve(function(x){return front.concat(clip(back,t,e[0]+x),shape==='court'?clip(back,neg(t),-(e[1]-x)):[])},0,shape==='court'?full/2:full,P);
       parts=[{g:base,w:P,b:0,t:low}];if(floors>F)parts.push({g:slab(base,shape==='court'?n:t,T),w:T,b:F,t:floors})}
-    if(!parts||!parts.every(function(x){return ok(x.g,x.w)})){var pl=slab(ps,n,P);parts=[{g:pl,w:P,b:0,t:low}];if(floors>F)parts.push({g:slab(pl,t,T),w:T,b:F,t:floors})}
+    if(!parts||!parts.every(function(x){return ok(x.g,x.w)})){var W=P*eqFloors(floors)/floors;parts=[{g:slab(ps,n,W),w:W,b:0,t:floors}]}   /* plain box: the same floor area spread evenly, straight up */
     var fc={type:'FeatureCollection',features:parts.map(function(x){return {type:'Feature',properties:{b:x.b*FT_FLOOR*.3048,t:x.t*FT_FLOOR*.3048},
       geometry:{type:'MultiPolygon',coordinates:x.g.map(function(p){return p.map(function(r){var c=r.map(function(v){return [v[0]/kx+o[0],v[1]/ky+o[1]]});c.push(c[0]);return c})})}}})};
     fc.small=small;return fc}
@@ -616,8 +606,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function queue(){numbers();if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;drawBox()})}
   function drawBox(){if(!ready||!cur)return;var d=massing(cur,box.cover/100,box.side,box.floors,SHAPE),e=$('#shpMsg');
     map.getSource('box').setData({type:'FeatureCollection',features:d.features});
-    if(e){e.textContent=d.small?'This lot is too small or narrow for cutouts, so the building stays a simple box.':'The shape changes the picture, not the numbers.';$('#shp').disabled=tiny=d.small;cusLine()}}
-  function cusLine(){$('#cusO').textContent=(tiny?'Simple box':SHAPES.filter(function(x){return x[0]===SHAPE})[0][1])+', '+mix().join(' / ')}
+    if(e){e.textContent=d.small?'This lot is too small or narrow for cutouts, so the building stays a box.':'The shape changes the picture, not the numbers.';$('#shp').disabled=tiny=d.small;cusLine()}}
+  function cusLine(){$('#cusO').textContent=(tiny?'Box':SHAPES.filter(function(x){return x[0]===SHAPE})[0][1])+', '+mix().join(' / ')}
 
   function startAvg(){return AS.units.reduce(function(t,u){return t+u.sf*u.share},0)/100}
   function renderMeth(){var p=function(x){return Math.round(x*100)+'%'};
