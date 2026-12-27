@@ -198,3 +198,6 @@ Stepped shape replaced by a plain box, now the default (owner request). Order: B
 
 ### v0.33.3 (Dec 27, 2026)
 Removed notes from the site menu that repeat About (owner request): rent is before vacancy and expenses, size test, cutouts and smaller upper floors, ZIP 43215 rent basis. "Not an approved design" and "new buildings often rent for more" were dropped entirely; the owner finds them self-explanatory. Warnings that apply to one lot stay (zoning edge or outside Downtown, very small piece, too small for one apartment).
+
+### v0.33.4 (Dec 27, 2026)
+"Back to map" turns from dark red to black on hover, like the homepage links (owner request).
