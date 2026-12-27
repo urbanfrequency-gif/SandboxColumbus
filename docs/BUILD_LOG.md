@@ -243,3 +243,6 @@ Owner noticed that 100% share did not fill the lot, and asked for the plain box 
 
 ### v0.35.1 (Dec 27, 2026)
 Removed the note under the building shapes and "not what a real building would usually reach" in About (owner: buildings are built to the lot edge all the time). The small-lot note stays.
+
+### v0.35.2 (Dec 27, 2026)
+"Add lots" and "Move building" moved from the bottom of the site menu to the top, above "Same owner" (owner request: too far down on phones). Same on computers; the bar pinned to the bottom is gone. "Move building" is grayed out when the box fills the whole lot, since there is nowhere to move it.

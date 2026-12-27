@@ -137,6 +137,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 #detail h2{margin:0;font-size:36px;text-wrap:balance}
 .lead{margin:3px 0 0;font-size:15px}
 .combine{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.combine button{flex:1 1 calc(50% - 4px);min-height:42px;padding:0 10px;font-size:15px;white-space:nowrap}
+.combine #same,.combine #split{flex:1 1 auto}
+.btn2:disabled,.btn2:disabled:hover{background:none;color:var(--muted);border-color:var(--line);cursor:default}
 #addMsg{margin:8px 0 0}
 #addMsg:empty{display:none}
 .tool .row{display:flex;justify-content:space-between;gap:10px}
@@ -227,12 +230,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   .maplibregl-map .north svg{width:18px;height:23px}
 }
 @media (min-width:820px){#near{left:393px;min-height:44px}}
-.acts{display:grid;grid-template-columns:1fr 1fr;border-top:var(--edge);background:var(--panel)}
-.acts button{min-height:52px;border:0;background:var(--panel);font-weight:600;font-size:16px}
-.acts button:first-child{background:var(--accent);color:var(--accent-ink)}
-.acts button+button{border-left:var(--edge)}
-.acts button:hover{background:var(--ink);color:var(--panel)}
-.acts button:disabled{background:var(--panel);color:var(--muted);cursor:default}
 .facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);margin:0}
 .facts dt,.facts dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .facts dt{color:var(--muted);padding-right:10px}
@@ -272,8 +269,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   .cell,#detail>.cell:first-child{padding:12px 24px 14px}
   .addbar{padding-top:16px;padding-left:24px;padding-right:24px}
   .nums div:first-child,.homes{padding-left:24px}
-  .acts{order:9;position:sticky;bottom:0;margin-top:auto}
-}
+  }
 @media (max-width:980px) and (min-width:820px){.brand h1{font-size:28px}.top{gap:6px}.homeB span{display:none}}
 
 #about{position:fixed;inset:0;z-index:40;background:rgba(40,39,39,.6);display:none;align-items:flex-end;justify-content:center}
@@ -652,7 +648,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       $('#done').addEventListener('click',function(){setAdding(false)});wire();return}
     $('#detail').innerHTML=(shared?'<div class="got"><span>Someone shared this building with you</span><button id="fresh">Start fresh</button></div>':'')
       +'<div class="cell"><button class="shareB" id="shareBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v8.5h14V12"/></svg>Share</button><button class="back" id="back">← Back to map</button>'+head
-      +(sameBtn||many?'<div class="combine">'+sameBtn+(many?'<button class="btn2" id="split">Back to one lot</button>':'')+'</div>':'')+'<p class="sub" id="addMsg" role="status"></p></div>'
+      +'<div class="combine"><button class="btn2 go" id="add">Add lots</button><button class="btn2" id="side">Move building</button>'+sameBtn+(many?'<button class="btn2" id="split">Back to one lot</button>':'')+'</div>'+'<p class="sub" id="addMsg" role="status"></p></div>'
       +'<section class="tool cell" aria-label="Test a building size"><div class="row"><label for="fl">Floors</label><output id="flO"></output></div><input type="range" id="fl" min="'+p.MINF+'" max="'+MAX_FLOORS+'" step="1">'
       +'<div class="row"><label for="cv">Share of lot built on</label><output id="cvO"></output></div><input type="range" id="cv" min="20" max="100" step="5">'
       +'<div class="row"><label for="rn">Annual rent per sf</label><output id="rnO"></output></div><input type="range" id="rn" min="'+RENT_MIN+'" max="'+RENT_MAX+'" step="0.1">'
@@ -663,7 +659,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +'<div class="mk" id="mk">'+AS.units.map(function(u,i){return '<div><i style="background:'+MIXC[i]+'"></i>'+u.name+'<b></b><span></span></div>'}).join('')+'</div>'
       +'<p class="sub fine">Hallways, lobby and amenities take '+Math.round(100-AS.efficiency*100)+'% of the building.</p></details></section>'
       +'<div class="nums"><div><span>Building size</span><b id="oSf"></b></div><div><span>Yearly rent potential</span><b id="oRent"></b></div></div><div class="homes"><b id="oHomes"></b><span id="oAvg"></span></div>'
-      +'<div class="acts"><button id="add">Add lots</button><button id="side">Move building</button></div>'
       +'<div class="cell under"><p class="sub" id="oUnits"></p>'
       +(z[0]||p.SF<2000?'<p class="sub">'+(z[0]?'<b>'+z[0]+'</b> ':'')+(p.SF<2000?'This piece is very small and probably can\'t hold a building by itself.':'')+'</p>':'')
       +'</div>'
@@ -710,6 +705,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     $('#mix').querySelectorAll('.bar div').forEach(function(e,i){e.style.width=m[i]+'%'});
     $('#mk').querySelectorAll('div').forEach(function(e,i){e.querySelector('b').textContent=m[i]+'%';e.querySelector('span').textContent=num(c[i])+(c[i]===1?' unit':' units')});
     $('#oHomes').textContent=num(u);$('#oAvg').textContent=(u===1?'apartment':'apartments')+', averaging '+num(avg)+' sf';
+    $('#side').disabled=box.cover>=100&&(tiny||SHAPE==='box');   /* nothing to move when the box fills the lot */
     $('#oUnits').textContent=u?'':'Too small for one average apartment.';
     $('.under').hidden=u>0&&!$('.under').querySelector('.sub + .sub');
     cusLine()}
