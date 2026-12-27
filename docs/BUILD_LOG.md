@@ -204,3 +204,6 @@ Removed notes from the site menu that repeat About (owner request): rent is befo
 
 ### v0.33.5 (Dec 27, 2026)
 Removed the "Drag the city to look around" line on the homepage, and its phone version (owner request).
+
+### v0.33.6 (Dec 27, 2026)
+Removed "Set the height and watch the size and rent change." from the homepage. Centered the A beside Street and highway names in Layers (an invalid font rule was being ignored). Owner requests.
