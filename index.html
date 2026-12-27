@@ -40,8 +40,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .view img{display:block;width:100%;height:clamp(320px,min(62vw,74vh),800px);object-fit:cover;object-position:55% 40%}
 .live{position:absolute!important;inset:0;opacity:0;visibility:hidden;transition:opacity .6s}
 .live.on{opacity:1;visibility:visible}
-.look.on{visibility:visible!important}
-.look{visibility:hidden;margin:12px 0 0;font-size:14px;color:var(--gray)}
 .cities{z-index:2;position:absolute;top:0;right:0;display:flex;align-items:center;gap:20px;padding:6px 18px 10px;background:var(--cream);border:solid var(--black);border-width:0 0 3px 3px;font-size:15px}
 .cities b{font-weight:600;padding:8px 4px 6px;border-bottom:3px solid var(--red)}
 .cities span{color:var(--gray)}
@@ -288,7 +286,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       <h1>PROJECT: Sandbox</h1>
       <p class="lede">See open land in a given city and test what can be built on it. Set the height and watch the size and rent change.</p>
       <button class="go" id="openMap">Open the Columbus map</button>
-      <p class="look" id="look">Drag the city to look around, or click any red lot to test it.</p>
     </section>
     <section class="feats" id="features" aria-label="Features">
       <div><h2>Find a Site</h2><p>A top-down map of open land, parking and underutilized sites picked for their redevelopment potential. Search by address, owner or parcel number.</p></div>
@@ -459,7 +456,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
      removed when people leave the homepage so phones don't run two maps. If it can't start, the picture stays and still opens the map.
      The page must keep scrolling: the mouse wheel never zooms it, and on touch screens it takes two fingers. */
   var live=null, DATA=null, touch=window.matchMedia('(pointer:coarse)').matches;
-  if(touch)$('#look').textContent='Use two fingers to move the city, or tap any red lot to test it.';
   function startLive(){if(live||!DATA)return;var el=$('#live'),w=el.clientWidth,h=el.clientHeight,z=15.1+Math.log2(Math.max(w/1600,h/1000)),m;if(!w)return;
     try{m=new maplibregl.Map({container:el,style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')}}]},center:C.home,zoom:z,pitch:58,bearing:-28,
       minZoom:z-.5,maxZoom:17.5,maxPitch:62,pixelRatio:Math.min(devicePixelRatio||1,2),scrollZoom:false,cooperativeGestures:touch,attributionControl:false,
@@ -473,8 +469,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       var L=['lotP','lotI','lotS'],at=function(p){return m.queryRenderedFeatures(p,{layers:['bldg3d']}).length?null:m.queryRenderedFeatures(p,{layers:L})[0]};
       m.on('mousemove',function(e){if(!m.isMoving())m.getCanvas().style.cursor=at(e.point)?'pointer':''});
       m.on('click',function(e){var f=at(e.point);if(f)go(f.properties.KEY)});
-      m.once('idle',function(){if(live===m){el.classList.add('on');$('#look').classList.add('on')}})})}
-  function stopLive(){if(!live)return;var m=live;live=null;$('#live').classList.remove('on');$('#look').classList.remove('on');m.remove()}
+      m.once('idle',function(){if(live===m)el.classList.add('on')})})}
+  function stopLive(){if(!live)return;var m=live;live=null;$('#live').classList.remove('on');m.remove()}
 
   /* ---------- Search ---------- */
   function road(a){return a.replace(/\bBL\b/g,'BLVD').replace(/\bAV\b/g,'AVE').replace(/\bAL\b/g,'ALY')}

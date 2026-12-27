@@ -201,3 +201,6 @@ Removed notes from the site menu that repeat About (owner request): rent is befo
 
 ### v0.33.4 (Dec 27, 2026)
 "Back to map" turns from dark red to black on hover, like the homepage links (owner request).
+
+### v0.33.5 (Dec 27, 2026)
+Removed the "Drag the city to look around" line on the homepage, and its phone version (owner request).
