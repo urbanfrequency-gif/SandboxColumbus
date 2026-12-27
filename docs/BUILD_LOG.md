@@ -225,3 +225,6 @@ Link preview for LinkedIn, texts and similar (owner request): title, one line an
 
 ### v0.34.1 (Dec 27, 2026)
 Tab icon is now an original sand cube with smooth, wavy layers (owner request), in place of the sandcastle. Phone home screens show it on dark red.
+
+### v0.34.2 (Dec 27, 2026)
+Phones: smaller buttons on the map (owner request). 2D/3D, Layers and Hide buildings went from 50 to 36 px tall, zoom and north from 40 to 34 px wide, with thinner borders; the top row has a larger invisible tap area. Computer sizes unchanged. Also fixed the Share button's top edge being cut off on phones.

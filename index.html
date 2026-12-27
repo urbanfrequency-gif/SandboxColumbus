@@ -160,7 +160,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .shp:disabled{opacity:.45}
 #shpMsg{margin:0 0 14px}
 /* Share: button in the site panel, dialog, and the line shown when someone opens a shared building */
-.shareB{float:right;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;margin:-2px 0 0 12px;border:2px solid var(--ink);background:var(--panel);font-weight:600;font-size:15px}
+.shareB{float:right;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;margin:0 0 0 12px;border:2px solid var(--ink);background:var(--panel);font-weight:600;font-size:15px}
 .got{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--panel);padding:4px 20px;font-size:15px}
 .got button{color:inherit;background:none;border:0;padding:0;min-height:40px;text-decoration:underline;white-space:nowrap}
 .got button:focus-visible{outline-color:var(--panel)}
@@ -213,7 +213,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 #near{position:absolute;z-index:2;top:calc(var(--bar) + 13px);left:10px;min-height:50px;padding:0 14px;background:var(--panel);border:var(--edge);font-weight:600;font-size:15px}
 @media (hover:hover){#near:hover{background:var(--ink);color:var(--panel)}}
 #near[hidden],.under[hidden]{display:none}
-@media (max-width:819px){#near{top:calc(var(--bar) + 10px)}#near .nw{display:none}}
+/* Phones: smaller buttons on the map. The invisible edge keeps them easy to tap. */
+@media (max-width:819px){
+  #near{top:calc(var(--bar) + 7px);min-height:36px;padding:0 10px;border-width:2px;font-size:14px}
+  #near .nw{display:none}
+  #near::after,.dim::after,#layersBtn::after{content:"";position:absolute;inset:-6px 0}
+  .maplibregl-map .maplibregl-ctrl-group{border-width:2px;margin:0 10px 8px 0}
+  .maplibregl-map .maplibregl-ctrl-group:has(.north){margin-bottom:-2px}
+  .maplibregl-map .maplibregl-ctrl-group button{width:34px;height:34px}
+  .maplibregl-map .maplibregl-ctrl-group button+button{border-top-width:2px}
+  .maplibregl-map .north{height:36px!important}
+  .maplibregl-map .north svg{width:18px;height:23px}
+}
 @media (min-width:820px){#near{left:393px;min-height:44px}}
 .acts{display:grid;grid-template-columns:1fr 1fr;border-top:var(--edge);background:var(--panel)}
 .acts button{min-height:52px;border:0;background:var(--panel);font-weight:600;font-size:16px}
@@ -243,11 +254,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   .brand h1{font-size:28px}
   .homeB span{display:none}
   .bar-q{display:none}
-  .dim,#layersBtn{position:absolute;top:calc(100% + 13px);background:var(--panel);border:var(--edge)}
-  .dim{right:92px;border-right:0}
-  #layersBtn{right:10px;min-height:50px;width:85px}
-  .dim i{line-height:44px}
-  #layers{top:calc(var(--bar) + 70px);right:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100% - var(--bar) - 90px)}
+  .dim,#layersBtn{position:absolute;top:calc(100% + 10px);min-height:36px;background:var(--panel);border:2px solid var(--ink);font-size:14px}
+  .dim{right:78px;border-right:0}
+  #layersBtn{right:10px;width:68px;padding:0}
+  .dim i{line-height:32px;padding:0 10px}
+  #layers{top:calc(var(--bar) + 54px);right:10px;width:min(330px,calc(100vw - 20px));max-height:calc(100% - var(--bar) - 90px)}
   .nums b{font-size:32px}
 }
 @media (max-width:360px){.brand h1{font-size:24px}}
