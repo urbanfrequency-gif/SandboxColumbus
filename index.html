@@ -428,7 +428,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   map.addControl(northArrow(),'bottom-right');
   map.addControl(new maplibregl.ScaleControl({unit:'imperial',maxWidth:110}),'bottom-left');
   if(!isDesk())setTimeout(function(){var a=document.querySelector('#map .maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}},0);
-  new ResizeObserver(function(){document.documentElement.style.setProperty('--sheet',isDesk()?'0px':$('#panel').offsetHeight+'px')}).observe($('#panel'));
+  new ResizeObserver(function(){document.documentElement.style.setProperty('--sheet',isDesk()?'0px':$('#panel').offsetHeight+'px');if(!isDesk()&&!drag&&!P.classList.contains('snap')&&view==='site')settle()}).observe($('#panel'));
 
   /* ---------- Geometry ---------- */
   function polys(g){return g.type==='Polygon'?[g.coordinates]:g.coordinates}
@@ -475,10 +475,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     fc.small=small;return fc}
 
   /* ---------- Camera ---------- */
-  /* Room around a fitted lot. The top 54 px on phones clears the map buttons. The rest is a share of the map left above the panel, so a short window never squeezes the lot into a sliver (which zooms far out). */
+  /* Room around a fitted lot. The top 54 px on phones clears the map buttons; the bottom is the menu, measured where it really is on screen. */
   function pad(){if(isDesk())return {top:36,bottom:40,left:40,right:64};
-    var H=map.getContainer().clientHeight,top=54,sheet=Math.min($('#panel').offsetHeight,H*.7),free=Math.max(60,H-sheet-top),site=view==='site';
-    return {top:top+Math.min(14,free*.05),bottom:sheet+Math.min(site?95:14,free*(site?.38:.05)),left:20,right:20}}
+    var r=map.getContainer().getBoundingClientRect(),H=r.height,sheet=Math.max(0,Math.min(H*.75,r.bottom-P.getBoundingClientRect().top)),free=Math.max(60,H-sheet-54),m=Math.min(14,free*.05);
+    return {top:54+m,bottom:sheet+m,left:20,right:20}}
   /* Keeps people near the lots. Zoomed out, the lots fill the view and it barely moves; zoomed in, any lot can sit mid-screen.
      Our own camera moves are free; only drags, pinches and scrolls are held back. */
   var auto=false, rest=null, SOUTH=.0035;   /* in 3D the map can move about 1,300 ft past the south edge */
@@ -500,8 +500,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   map.transformCameraUpdate=hold;
   function fitAll(anim){free();if(!is3()){map.fitBounds(bounds,{padding:pad(),duration:anim?700:0,pitch:0,bearing:0});return}
     var c=map.cameraForBounds(bounds,{padding:pad(),pitch:0,bearing:0});map.easeTo({center:c.center,zoom:c.zoom+(isDesk()?.35:.5),pitch:50,bearing:-15,duration:anim?700:0})}
-  function fitLot(f,flat){free();var b=bbox(f.geometry);if(flat||!is3()){map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:17,duration:700,pitch:0,bearing:0});return}
-    map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:cur.properties.SF<20000?16.6:17.2,duration:900,pitch:cur.properties.SF<20000?48:56,bearing:map.getPitch()>20?map.getBearing():-25})}
+  function fitLot(f,flat){moved=false;free();var b=bbox(f.geometry);if(flat||!is3()){map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:pad(),maxZoom:17,duration:700,pitch:0,bearing:0});return}
+    /* The tilt shifts things on screen, so the lot is placed by its spot on the tilted map: a little below the middle of the open area, leaving room for the building to rise. */
+    var p=pad(),W=map.getContainer().clientWidth,H=map.getContainer().clientHeight,small=cur.properties.SF<20000,big=small?16.6:17.2,turn=map.getPitch()>20?map.getBearing():-25,
+      cam=map.cameraForBounds([[b[0],b[1]],[b[2],b[3]]],{padding:p,maxZoom:big,bearing:turn}),y=p.top+(H-p.top-p.bottom)*(isDesk()?.55:.58);
+    map.easeTo({center:[(b[0]+b[2])/2,(b[1]+b[3])/2],zoom:cam?Math.max(14.5,cam.zoom):16,pitch:small?48:56,bearing:turn,offset:[(p.left-p.right)/2,y-H/2],duration:900})}
+  /* Keep the lot in view when the menu or the window changes size, until the visitor moves the map. */
+  var moved=false,settling=0;
+  map.on('movestart',function(e){if(e.originalEvent)moved=true});
+  function settle(){clearTimeout(settling);settling=setTimeout(function(){if(view!=='site'||!cur||moved||drag)return;var p=pad();if(map.getContainer().clientHeight-p.top-p.bottom>90)fitLot(cur,adding)},220)}
+  map.on('resize',settle);
   function rotation(on){if(on){map.dragRotate.enable();map.touchZoomRotate.enableRotation()}else{map.dragRotate.disable();map.touchZoomRotate.disableRotation()}}
 
   /* Street names are drawn as small pictures, so the page needs no map font files. Main streets win when names compete for room. */
@@ -732,7 +740,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function dragEnd(){var d=drag,s=d.s||snaps(),h=P.offsetHeight,i;drag=null;
     if(!d.moved)i=h>s[0]+20?0:1;else{var aim=h-d.v*9;i=[0,1,2].sort(function(a,b){return Math.abs(s[a]-aim)-Math.abs(s[b]-aim)})[0]}
     if(d.moved)setSheet(d.h);var was=pad().bottom;setSheet(h);P.classList.add('snap');requestAnimationFrame(function(){setSheet(s[i])});
-    setTimeout(function(){P.classList.remove('snap');var k=was-pad().bottom;if(Math.abs(k)>4&&view!=='home'){free();map.panBy([0,-k/2],{duration:240})}},240)}
+    setTimeout(function(){P.classList.remove('snap');var k=was-pad().bottom;if(view==='site'&&!moved)return settle();if(Math.abs(k)>4&&view!=='home'){free();map.panBy([0,-k/2],{duration:240})}},240)}
+  /* A menu height set by dragging is in pixels, so drop it when the window height really changes (not when a phone's address bar hides). */
+  var lastH=innerHeight;window.addEventListener('resize',function(){if(Math.abs(innerHeight-lastH)<70)return;lastH=innerHeight;if(!isDesk()&&!drag)setSheet(0)});
   $('#grab').addEventListener('pointerdown',function(e){if(isDesk())return;this.setPointerCapture(e.pointerId);dragStart(e.clientY)});
   $('#grab').addEventListener('pointermove',function(e){if(drag)dragMove(e.clientY)});
   ['pointerup','pointercancel'].forEach(function(n){$('#grab').addEventListener(n,function(){if(drag)dragEnd()})});

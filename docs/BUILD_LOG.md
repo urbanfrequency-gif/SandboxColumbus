@@ -231,3 +231,6 @@ Phones: smaller buttons on the map (owner request). 2D/3D, Layers and Hide build
 
 ### v0.34.3 (Dec 27, 2026)
 Short phone windows (for example the preview inside the Claude app, about 450 px tall): opening a site stayed zoomed out at 5000 ft to 1 mile and the menu covered most of the map. Older bug, also in v0.34.1; not caused by the smaller buttons. The room kept around a fitted lot now scales with the map that is left above the menu, and the menu leaves about 260 px for the map. New check in test_page.py.
+
+### v0.34.4 (Dec 27, 2026)
+The menu could still cover the site after v0.34.3 (owner report). fitBounds ignores the 3D tilt, so sites landed too low. fitLot() now places the lot at a set spot on the tilted map, a little below the middle of the open area. The lot is placed again when the menu or the window changes size, until the visitor moves the map. A menu height set by dragging is dropped when the window height changes by 70 px or more. Tested: 5 lots x 6 window sizes, menu up and down, window shrinking. Only miss: windows about 340 px tall.

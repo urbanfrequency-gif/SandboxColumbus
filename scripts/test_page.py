@@ -34,6 +34,11 @@ try:
     s=page('shared',390,844,'#'+key+'&floors=12&share=50&rent=40&shape=court&mix=20,60,90&side=1'); v=[s.input_value(x) for x in ('#fl','#cv','#rn')]+[s.locator('#mix input').nth(1).input_value()]; check('shared link opens the same building',v==['12','50','40','60'] and s.is_visible('.got'))
     s.click('#shareBtn'); check('share link carries the settings',s.input_value('#shareUrl').endswith('#'+key+'&floors=12&share=50&rent=40&shape=court&mix=20,60,90&side=1')); s.click('#shareClose'); s.click('#fresh'); check('start fresh clears it',s.input_value('#cv')=='65' and not s.is_visible('.got'))
     q=page('short',390,450,'#'+key); r=q.evaluate("[document.querySelector('#panel').getBoundingClientRect().top,parseInt(document.querySelector('.maplibregl-ctrl-scale').textContent),document.querySelector('.maplibregl-ctrl-scale').textContent]"); check('short window keeps the lot close and the map visible',r[0]>230 and r[1]<=500 and 'ft' in r[2])
+    for w,h in ((390,450),(390,664),(390,844)):
+        q=page(f'tap{h}',w,h,'#map'); q.evaluate("k=>{location.hash=k}",key); q.wait_for_timeout(2500); q.screenshot(path=f'{out}/tap{h}.png'); m=q.evaluate('''()=>{var d=document.createElement('canvas'),c=document.querySelector('#map canvas');return new Promise(r=>{requestAnimationFrame(()=>r([document.querySelector('#panel').getBoundingClientRect().top,innerHeight]))})}''')
+        from PIL import Image
+        im=Image.open(f'{out}/tap{h}.png').convert('RGB'); red=[y for y in range(100,int(m[0])) for x in range(20,330,4) if (lambda c:c[0]>225 and c[1]<70 and c[2]<100)(im.getpixel((x,y)))]
+        check(f'building is in view above the menu at {h} px tall',bool(red) and max(red)<m[0]-12)
     page('desktop',1200,760,'#'+key); b.close()
 finally: srv.kill(); shutil.rmtree(R)
 print('screenshots in',out); sys.exit(bool(bad))
