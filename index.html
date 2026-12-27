@@ -443,7 +443,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     res.push([o].concat(p.slice(1).map(function(h){return clipRing(h,n,d)}).filter(function(h){return h.length>2&&ringArea(h)>.5})))});return res}
   /* Building size counted in full floors: whole up to full_floors, then half size. */
   function eqFloors(n){var q=AS.shape;return Math.min(n,q.full_floors)+q.upper*Math.max(0,n-q.full_floors)}
-  /* Draws the test building as stacked parts. Every shape has the same floor area, so the shape never changes the numbers.
+  /* Draws the test building as stacked parts and returns its floor area (sf, as a share of the lot) so the picture and the numbers always match.
+     Box is the maximum: the full chosen share of the lot on every floor. Courtyard and Tower are closer to real buildings:
      The outline is the chosen share of the lot at full width from one side; cutouts take part of it (AS.shape.fill). */
   function massing(f,share,side,floors,shape){
     var b=bbox(f.geometry),o=[(b[0]+b[2])/2,(b[1]+b[3])/2],ky=364567,kx=ky*Math.cos(o[1]*Math.PI/180);
@@ -463,16 +464,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     function solve(fn,lo,hi,w){for(var i=0;i<26;i++){var m=(lo+hi)/2;if(area(fn(m))<w)lo=m;else hi=m}return fn(hi)}
     function slab(q,v,w){var e=ext(q,v);return solve(function(m){return clip(q,v,m)},e[0],e[1],w)}
     var P=total*share*AS.shape.fill,T=P*AS.shape.upper,F=AS.shape.full_floors,low=Math.min(floors,F),out=slab(ps,n,total*share),d=ext(out,n),w=ext(out,t),parts=null;
-    var small=total<6000||d[1]-d[0]<50||w[1]-w[0]<60;
+    var so=slab(ps,n,total*.65),sd=ext(so,n),sw=ext(so,t),small=total<6000||sd[1]-sd[0]<50||sw[1]-sw[0]<60,solid=small||shape==='box',lots=share*(solid?floors:AS.shape.fill*eqFloors(floors));   /* small is judged at 65% so it does not flip while the slider moves */
     function ok(q,w){return Math.abs(area(q)-w)<.02*w}
-    if(!small&&shape!=='box'){
+    if(solid)parts=[{g:out,w:total*share,b:0,t:floors}];
+    else{
       var mid=d[0]+(d[1]-d[0])*.45,front=clip(out,n,mid),back=clip(out,neg(n),-mid);if(!back.length)back=front;var e=ext(back,t),full=e[1]-e[0];
       var base=solve(function(x){return front.concat(clip(back,t,e[0]+x),shape==='court'?clip(back,neg(t),-(e[1]-x)):[])},0,shape==='court'?full/2:full,P);
       parts=[{g:base,w:P,b:0,t:low}];if(floors>F)parts.push({g:slab(base,shape==='court'?n:t,T),w:T,b:F,t:floors})}
-    if(!parts||!parts.every(function(x){return ok(x.g,x.w)})){var W=P*eqFloors(floors)/floors;parts=[{g:slab(ps,n,W),w:W,b:0,t:floors}]}   /* plain box: the same floor area spread evenly, straight up */
+    if(!parts||!parts.every(function(x){return ok(x.g,x.w)})){var W=total*lots/floors;parts=[{g:slab(ps,n,W),w:W,b:0,t:floors}]}
     var fc={type:'FeatureCollection',features:parts.map(function(x){return {type:'Feature',properties:{b:x.b*FT_FLOOR*.3048,t:x.t*FT_FLOOR*.3048},
       geometry:{type:'MultiPolygon',coordinates:x.g.map(function(p){return p.map(function(r){var c=r.map(function(v){return [v[0]/kx+o[0],v[1]/ky+o[1]]});c.push(c[0]);return c})})}}})};
-    fc.small=small;return fc}
+    fc.small=small;fc.floorsf=lots;return fc}
 
   /* ---------- Camera ---------- */
   /* Room around a fitted lot. The top 54 px on phones clears the map buttons; the bottom is the menu, measured where it really is on screen. */
@@ -697,10 +699,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   /* Whole apartments of each type that add up to the total: round down, then give the leftovers to the largest remainders. */
   function split(u,m){var r=m.map(function(x){return u*x/100}),c=r.map(Math.floor),left=u-c.reduce(function(a,b){return a+b},0);
     r.map(function(x,i){return [x-c[i],i]}).sort(function(a,b){return b[0]-a[0]}).slice(0,left).forEach(function(x){c[x[1]]++});return c}
-  function numbers(){var plate=cur.properties.SF*box.cover/100*AS.shape.fill,all=eqFloors(box.floors),net=plate*all*AS.efficiency,m=mix(),
+  function numbers(){var draw=massing(cur,box.cover/100,box.side,box.floors,SHAPE);tiny=draw.small;
+    var gross=cur.properties.SF*draw.floorsf,net=gross*AS.efficiency,m=mix(),
       avg=m.reduce(function(t,x,i){return t+x*AS.units[i].sf},0)/100,u=Math.floor(net/avg+1e-9),c=split(u,m);
     $('#flO').textContent=box.floors+' (about '+Math.round(box.floors*FT_FLOOR)+' ft)';$('#cvO').textContent=box.cover+'%';
-    $('#oSf').textContent=num(plate*all)+' sf';$('#oRent').textContent=mm(net*rent);
+    $('#oSf').textContent=num(gross)+' sf';$('#oRent').textContent=mm(net*rent);
     $('#rnO').textContent='$'+rent.toFixed(2)+' a year';
     $('#mix').querySelectorAll('input').forEach(function(e,i){e.value=CUTS[i];e.setAttribute('aria-valuetext',AS.units.map(function(q,k){return q.name+' '+m[k]+'%'}).join(', '))});
     $('#mix').querySelectorAll('.bar div').forEach(function(e,i){e.style.width=m[i]+'%'});
@@ -713,13 +716,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function queue(){numbers();if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;drawBox()})}
   function drawBox(){if(!ready||!cur)return;var d=massing(cur,box.cover/100,box.side,box.floors,SHAPE),e=$('#shpMsg');
     map.getSource('box').setData({type:'FeatureCollection',features:d.features});
-    if(e){e.textContent=d.small?'This lot is too small for customization.':'The shape changes the picture, not the numbers.';$('#shp').disabled=tiny=d.small;cusLine()}}
+    if(e){e.textContent=d.small?'This lot is too small for customization.':'Box is the most you could build at these settings. Courtyard and Tower are closer to a real building.';$('#shp').disabled=tiny=d.small;cusLine()}}
   function cusLine(){$('#cusO').textContent=(tiny?'Box':SHAPES.filter(function(x){return x[0]===SHAPE})[0][1])+', '+mix().join(' / ')}
 
   function startAvg(){return AS.units.reduce(function(t,u){return t+u.sf*u.share},0)/100}
   function renderMeth(){var p=function(x){return Math.round(x*100)+'%'};
-    $('#meth').innerHTML='<ul><li><b>Building size</b> = open land x share of lot built on x '+p(AS.shape.fill)+' x floors. The '+p(AS.shape.fill)+' leaves room for courtyards and cutouts. Floors above the '+AS.shape.full_floors+'th count as half size, because tall buildings get narrower. Both come from the shapes of 251 downtown buildings over 40 feet tall (USGS LiDAR, 2022). The building shape you pick changes the picture, not the size.</li>'
-    +'<li><b>Share of lot built on</b> starts at '+START_COVER+'%. That is my assumption, set so the math comes close to Topiary Park Crossing: 85,000 sf in five floors on a 31,432 sf lot. This math gives '+num(Math.round(31432*START_COVER/100*AS.shape.fill*5/1000)*1000)+' sf.</li>'
+    $('#meth').innerHTML='<ul><li><b>Building size (Box)</b> = open land x share of lot built on x floors. This is the most you could build at your settings, not what a real building would usually reach.</li>'
+    +'<li><b>Building size (Courtyard and Tower)</b> = open land x share of lot built on x '+p(AS.shape.fill)+' x floors. The '+p(AS.shape.fill)+' leaves room for courtyards and cutouts. Floors above the '+AS.shape.full_floors+'th count as half size, because tall buildings get narrower. Both come from the shapes of 251 downtown buildings over 40 feet tall (USGS LiDAR, 2022). Small or narrow lots always use the box.</li>'
+    +'<li><b>Share of lot built on</b> starts at '+START_COVER+'%. That is my assumption, set so the math comes close to Topiary Park Crossing: 85,000 sf in five floors on a 31,432 sf lot. The Courtyard and Tower math gives '+num(Math.round(31432*START_COVER/100*AS.shape.fill*5/1000)*1000)+' sf, and the box gives '+num(Math.round(31432*START_COVER/100*5/1000)*1000)+' sf.</li>'
     +'<li><b>Combined sites</b> can join lots that touch or sit within 25 feet of each other, up to '+MAX_LOTS+' lots. Any gap between them, such as an alley, stays open. Existing buildings are left out.</li>'
     +'<li><b>Building height</b> uses '+FT_FLOOR+' feet per floor. The slider stops at '+MAX_FLOORS+' floors to stay realistic. That is our choice, not a code limit.</li>'
     +'<li><b>Housing space</b> = building size x '+p(AS.efficiency)+'. The other '+p(1-AS.efficiency)+' is hallways, lobby and amenities. The '+p(AS.efficiency)+' is my assumption. It treats every floor as housing, so a building with parking or shops inside would have fewer apartments and less apartment rent.</li>'
