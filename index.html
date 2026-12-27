@@ -159,6 +159,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .shp input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
 .shp:disabled{opacity:.45}
 #shpMsg{margin:0 0 14px}
+#shpMsg:empty{display:none}
 /* Share: button in the site panel, dialog, and the line shown when someone opens a shared building */
 .shareB{float:right;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;margin:0 0 0 12px;border:2px solid var(--ink);background:var(--panel);font-weight:600;font-size:15px}
 .got{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--panel);padding:4px 20px;font-size:15px}
@@ -716,12 +717,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function queue(){numbers();if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;drawBox()})}
   function drawBox(){if(!ready||!cur)return;var d=massing(cur,box.cover/100,box.side,box.floors,SHAPE),e=$('#shpMsg');
     map.getSource('box').setData({type:'FeatureCollection',features:d.features});
-    if(e){e.textContent=d.small?'This lot is too small for customization.':'Box is the most you could build at these settings. Courtyard and Tower are closer to a real building.';$('#shp').disabled=tiny=d.small;cusLine()}}
+    if(e){e.textContent=d.small?'This lot is too small for customization.':'';$('#shp').disabled=tiny=d.small;cusLine()}}
   function cusLine(){$('#cusO').textContent=(tiny?'Box':SHAPES.filter(function(x){return x[0]===SHAPE})[0][1])+', '+mix().join(' / ')}
 
   function startAvg(){return AS.units.reduce(function(t,u){return t+u.sf*u.share},0)/100}
   function renderMeth(){var p=function(x){return Math.round(x*100)+'%'};
-    $('#meth').innerHTML='<ul><li><b>Building size (Box)</b> = open land x share of lot built on x floors. This is the most you could build at your settings, not what a real building would usually reach.</li>'
+    $('#meth').innerHTML='<ul><li><b>Building size (Box)</b> = open land x share of lot built on x floors. This is the most you could build at your settings.</li>'
     +'<li><b>Building size (Courtyard and Tower)</b> = open land x share of lot built on x '+p(AS.shape.fill)+' x floors. The '+p(AS.shape.fill)+' leaves room for courtyards and cutouts. Floors above the '+AS.shape.full_floors+'th count as half size, because tall buildings get narrower. Both come from the shapes of 251 downtown buildings over 40 feet tall (USGS LiDAR, 2022). Small or narrow lots always use the box.</li>'
     +'<li><b>Share of lot built on</b> starts at '+START_COVER+'%. That is my assumption, set so the math comes close to Topiary Park Crossing: 85,000 sf in five floors on a 31,432 sf lot. The Courtyard and Tower math gives '+num(Math.round(31432*START_COVER/100*AS.shape.fill*5/1000)*1000)+' sf, and the box gives '+num(Math.round(31432*START_COVER/100*5/1000)*1000)+' sf.</li>'
     +'<li><b>Combined sites</b> can join lots that touch or sit within 25 feet of each other, up to '+MAX_LOTS+' lots. Any gap between them, such as an alley, stays open. Existing buildings are left out.</li>'

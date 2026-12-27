@@ -240,3 +240,6 @@ Smoother zoom when a site opens (owner report). The keep-in-view step from v0.34
 
 ## v0.35 (Dec 27, 2026) Box is the true maximum
 Owner noticed that 100% share did not fill the lot, and asked for the plain box to show the absolute maximum. Box = open land x share x floors, with every floor full. Courtyard and Tower are unchanged (84%, half size above the 8th floor) and still match each other. Small or narrow lots always use the box, so their numbers are the maximum too. Share still starts at 65%, so starting sizes went up about 19% (111 E Town St, 5 floors: 102,000 sf and 116 apartments; Courtyard 86,000 and 98). `massing()` now returns the floor area, so picture and number come from the same place. Checked on 144,864 cases.
+
+### v0.35.1 (Dec 27, 2026)
+Removed the note under the building shapes and "not what a real building would usually reach" in About (owner: buildings are built to the lot edge all the time). The small-lot note stays.
