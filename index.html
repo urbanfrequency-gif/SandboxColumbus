@@ -172,6 +172,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .btn2{border:2px solid var(--ink);background:var(--panel);padding:0 14px;font-weight:600;min-height:44px}
 .btn2:hover{background:var(--ink);color:var(--panel)}
 .btn2.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#near{position:absolute;z-index:2;top:calc(var(--bar) + 13px);left:10px;min-height:50px;padding:0 14px;background:var(--panel);border:var(--edge);font-weight:600;font-size:15px}
+@media (hover:hover){#near:hover{background:var(--ink);color:var(--panel)}}
+#near[hidden],.under[hidden]{display:none}
+@media (max-width:819px){#near{top:calc(var(--bar) + 10px)}#near .nw{display:none}}
+@media (min-width:820px){#near{left:393px;min-height:44px}}
 .acts{display:grid;grid-template-columns:1fr 1fr;border-top:var(--edge);background:var(--panel)}
 .acts button{min-height:52px;border:0;background:var(--panel);font-weight:600;font-size:16px}
 .acts button:first-child{background:var(--accent);color:var(--accent-ink)}
@@ -246,6 +251,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   <button class="tbtn" id="layersBtn" aria-expanded="false" aria-controls="layers">Layers</button>
   <button class="tbtn" id="aboutBtn">About</button>
 </div>
+<button id="near" hidden><span id="nearT">Hide</span> <span class="nw">nearby </span>buildings</button>
 <div id="layers" role="group" aria-label="Map layers">
   <h2>Layers</h2>
   <label><span class="sw" style="background:var(--lot-prime)"></span><input type="checkbox" checked id="lyP"> Open land, 0.5+ acre</label>
@@ -556,7 +562,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +'<div class="acts"><button id="add">Add lots</button><button id="side">Move building</button></div>'
       +'<div class="cell under"><p class="sub" id="oUnits"></p>'
       +(z[0]||p.SF<2000?'<p class="sub">'+(z[0]?'<b>'+z[0]+'</b> ':'')+(p.SF<2000?'This piece is very small and probably can\'t hold a building by itself.':'')+'</p>':'')
-      +'<button class="btn2" id="near" aria-pressed="'+hideNear+'">'+(hideNear?'Show':'Hide')+' nearby buildings</button></div>'
+      +'</div>'
       +list+'<div class="cell"><dl class="facts">'+(many?fact('Open land',num(p.SF)+' sf'+cleared())
         +fact('County land value',p.LAND>0?money(p.LAND)+(lots().some(function(f){return cut(f.properties)})?'*<span class="sub">*For the whole parcels</span>':'')+(p.NOLAND?'<span class="sub">'+p.NOLAND+' of '+p.N+' lots have no single value listed</span>':''):'None listed')
       :fact('Open land',num(p.SF)+' sf'+(cut(p)?'*':'')+cleared()+(cut(p)?'<span class="sub">*Whole parcel: '+p.PARCEL_ACRES.toFixed(2)+' acres per the county</span>':''))
@@ -577,7 +583,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     $('#shp').addEventListener('change',function(e){SHAPE=e.target.value;queue()});
     $('#cus').addEventListener('toggle',function(){custom=this.open});
     $('#side').addEventListener('click',function(){box.side=(box.side+1)%4;queue()});
-    $('#near').addEventListener('click',function(){hideNear=!hideNear;this.setAttribute('aria-pressed',hideNear);this.textContent=hideNear?'Show nearby buildings':'Hide nearby buildings';showBuildings()});
     $('#back').addEventListener('click',function(){go('map')});
     $('#add').addEventListener('click',function(){setAdding(true)});
     if(many)$('#split').addEventListener('click',function(){setPicked(picked.slice(0,1));fitLot(cur)});
@@ -599,6 +604,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     $('#mk').querySelectorAll('div').forEach(function(e,i){e.querySelector('b').textContent=m[i]+'%';e.querySelector('span').textContent=num(c[i])+(c[i]===1?' unit':' units')});
     $('#oHomes').textContent=num(u);$('#oAvg').textContent=(u===1?'apartment':'apartments')+', averaging '+num(avg)+' sf';
     $('#oUnits').textContent=u?'':'Too small for one average apartment.';
+    $('.under').hidden=u>0&&!$('.under').querySelector('.sub + .sub');
     cusLine()}
   var pend=false;
   function queue(){numbers();if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;drawBox()})}
@@ -656,7 +662,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   /* 2D or 3D: the map opens flat and a site opens in 3D; the button flips the one on screen. */
   var dim={map:false,site:true}, hideNear=false;
   function is3(){return !adding&&!!dim[view]}
-  function showBuildings(){var d=is3(),solid=d&&bOutline&&!(view==='site'&&hideNear);vis('bldg3d',solid);vis('bldgO',bOutline&&!solid);vis('bldgX',bOutline);
+  function showBuildings(){$('#near').hidden=!(view==='site'&&is3()&&bOutline);$('#nearT').textContent=hideNear?'Show':'Hide';var d=is3(),solid=d&&bOutline&&!(view==='site'&&hideNear);vis('bldg3d',solid);vis('bldgO',bOutline&&!solid);vis('bldgX',bOutline);
     $('#dimBtn').children[0].className=d?'':'on';$('#dimBtn').children[1].className=d?'on':'';$('#dimBtn').setAttribute('aria-label','Switch to '+(d?'2D':'3D')+' view');$('#dimBtn').hidden=adding;rotation(d);showNames()}
   function flip(){dim[view]=!dim[view];showBuildings();if(view==='site')return fitLot(cur);var c=map.getCenter(),z=map.getZoom();
     if(z<baseZ+.8)return fitAll(true);free();map.easeTo({center:c,zoom:z,pitch:is3()?50:0,bearing:is3()?-15:0,duration:700})}
@@ -731,6 +737,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   ['#openMap','#homePic'].forEach(function(i){$(i).addEventListener('click',function(){go('map')})});$('#homeBtn').addEventListener('click',function(){go('home')});
 
 
+  $('#near').addEventListener('click',function(){hideNear=!hideNear;showBuildings()});
   $('#layersBtn').addEventListener('click',function(){this.setAttribute('aria-expanded',$('#layers').classList.toggle('open'))});
   var ab=$('#about');['#aboutBtn','#aboutBtn2'].forEach(function(i){$(i).addEventListener('click',function(){ab.classList.add('open')})});
   $('#aboutClose').addEventListener('click',function(){ab.classList.remove('open')});ab.addEventListener('click',function(e){if(e.target===ab)ab.classList.remove('open')});

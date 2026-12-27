@@ -64,6 +64,22 @@ for n,G in sorted(hw.items()):
     for q in sorted(getattr(m,'geoms',[m]),key=lambda q:-q.length):
         out.append(({'k':'hw'},q.simplify(5)))
         if n and q.length>600 and not any(q.intersection(k.buffer(260)).length>.6*q.length for k in keep): keep.append(q); out.append(({'k':'hn','n':n},q.simplify(12)))
+# where two highways share the road (I-70 / I-71 south of downtown) only the shared label stays, centered between the two directions
+lanes=[q for p,q in out if p['k']=='hw']; both=[(p,q) for p,q in out if p['k']=='hn' and ' / ' in p['n']]
+def middle(q):
+    pts=[]
+    for d in np.arange(0,q.length+1,150):
+        a=q.interpolate(d); o=[shapely.ops.nearest_points(l,a)[0] for l in lanes]; o=[x for x in o if 60<x.distance(a)<450]
+        x=min(o,key=lambda x:x.distance(a)) if o else a; pts.append(((a.x+x.x)/2,(a.y+x.y)/2))
+    return shapely.LineString(pts).simplify(25)
+new=[]
+for p,q in out:
+    if p['k']!='hn': new.append((p,q)); continue
+    if ' / ' in p['n']: new.append((p,middle(q))); continue
+    for bp,b_ in both:
+        if p['n'] in bp['n'].split(' / '): q=q.difference(b_.buffer(600))
+    new+=[(p,e) for e in getattr(q,'geoms',[q]) if e.length>600]
+out[:]=new
 # railroads: active tracks above ground. Tracks within SIDE ft of a longer one are dropped, so a bundle reads as one line
 SIDE=48; T=[ft(f).intersection(far) for f in load('raw/osm_rail_2026-12-25.geojson') if not f['properties'].get('tunnel') and f['properties'].get('service')!='crossover' and f['properties'].get('name')!='Mud Track']
 T=[q for g in T if not g.is_empty for q in getattr(g,'geoms',[g]) if q.length>1]; m=linemerge(T); keep=[]
