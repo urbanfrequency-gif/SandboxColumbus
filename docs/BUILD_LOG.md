@@ -189,3 +189,6 @@ One name per owner (owner request: Capital Square Ltd and Capitol Square Ltd are
 - "Customize building" drop-down (owner request): building shape (Courtyard, Tower, Stepped) and the apartment mix. Both choices and the open drop-down carry over between sites. Parking or retail floors stay outside it.
 - `massing()` replaced `footprint()`: draws the building as stacked parts with the same floor area in every shape. Lots under 6,000 sf, or where the building would be under 50 ft deep or 60 ft long, stay a simple box (806 of 1,006 lots at the starting settings).
 - Tested on every lot x 3 shapes x 8 heights x 3 shares x 2 directions (144,864 cases): drawn floor area is within 3% of the number shown. Move building now also works at 100% share.
+
+### v0.33.1 (Dec 27, 2026)
+Removed the "Parking or retail floors" slider (owner request). Every floor now counts as housing; About says so. At the old setting of "None" the numbers are the same.

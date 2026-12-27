@@ -30,7 +30,6 @@ try:
     g.eval_on_selector('#mix input','e=>{e.value=100;e.dispatchEvent(new Event("input",{bubbles:true}))}'); check('more studios means more apartments, same rent',n('#oHomes')>h and n('#oRent')==r)
     check('apartment types add up',sum(int(x.split()[0].replace(',','')) for x in g.eval_on_selector_all('#mk span','a=>a.map(e=>e.textContent)'))==n('#oHomes'))
     z=n('#oSf'); g.click('#cus summary'); g.wait_for_timeout(300); [g.check(f'#shp input[value={k}]') or g.wait_for_timeout(300) for k in ('tower','step')] if not g.is_disabled('#shp input') else None; check('shape changes the picture, not the size',n('#oSf')==z and not g.errs)
-    g.eval_on_selector('#sh','e=>{e.value=1;e.dispatchEvent(new Event("input"))}'); check('parking floor cuts rent, not building size',n('#oRent')!=r and n('#oSf')==z)
     g.click('#add'); g.wait_for_timeout(1200); check('add-lots mode opens',g.is_visible('#done')); g.click('#done'); g.wait_for_timeout(800)
     page('desktop',1200,760,'#'+key); b.close()
 finally: srv.kill(); shutil.rmtree(R)
