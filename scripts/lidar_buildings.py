@@ -9,7 +9,7 @@ from scipy import ndimage as nd
 from rasterio import features,transform as rt
 MINH=100             # only buildings this tall (county ft) get LiDAR shapes; the rest stay simple boxes
 BLOCKS={3708}         # county footprints that lump many separate buildings together: always split by LiDAR, open ground between them dropped
-TRUST={1563}          # LiDAR height is right here even though the county differs (Municipal Court, 19 floors, published at 288 ft; county says 333)
+TRUST={1563,2934}     # LiDAR height is right here even though the county differs: Municipal Court (19 floors, published at 288 ft; county says 333), and State Auto, where the county lumps the tower and the parking garage into one 322 ft outline
 AROUND=300           # buildings this close (ft) to a BLOCKS footprint get LiDAR shapes whatever their height
 CELL,STEP,MINSEC=2,8,400   # grid ft, height jump that starts a new section ft, smallest section sf
 def sections(g,x,y,z,ground):
