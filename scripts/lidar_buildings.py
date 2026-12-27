@@ -9,7 +9,7 @@ from scipy import ndimage as nd
 from rasterio import features,transform as rt
 MINH=100             # only buildings this tall (county ft) get LiDAR shapes; the rest stay simple boxes
 BLOCKS={3708}         # county footprints that lump many separate buildings together: always split by LiDAR, open ground between them dropped
-TRUST={1563,2934}     # LiDAR height is right here even though the county differs: Municipal Court (19 floors, published at 288 ft; county says 333), and State Auto, where the county lumps the tower and the parking garage into one 322 ft outline
+TRUST={1563,2934}|{2975,3029,2896,3370,2936,2438,1955,3223,3520,3350,1866,1632,2037,2695,3278,2514,3169,2306,2651,2735,2848}     # LiDAR height is right here even though the county differs: Municipal Court (19 floors, published at 288 ft; county says 333), and State Auto, where the county lumps the tower and the parking garage into one 322 ft outline. The second group (v0.36.3): county height far above the scan, and the March 24, 2026 aerial photo or an unchanged outline shows the same building; 2735 and 2848 go through split_mixed.py
 AROUND=300           # buildings this close (ft) to a BLOCKS footprint get LiDAR shapes whatever their height
 CELL,STEP,MINSEC=2,8,400   # grid ft, height jump that starts a new section ft, smallest section sf
 def sections(g,x,y,z,ground):
@@ -62,7 +62,7 @@ def sections(g,x,y,z,ground):
 def tall():
     F=json.load(open('raw/building_footprints_v1.geojson'))['features']
     A=[(shape(f['geometry']).buffer(0),f['properties']) for f in F]; hub=unary_union([g for g,p in A if p['OBJECTID'] in BLOCKS])
-    return [(g,p) for g,p in A if (p['Roof_Height'] or 0)>=MINH or (g.area>=1500 and g.distance(hub)<AROUND)]
+    return [(g,p) for g,p in A if (p['Roof_Height'] or 0)>=MINH or p['OBJECTID'] in TRUST or (g.area>=1500 and g.distance(hub)<AROUND)]
 def tile_urls():   # listed tiles (1250 ft grid) that the tall buildings touch
     urls=open('docs/lidar_tiles_downtown.txt').read().split(); want=set()
     for g,p in tall():
