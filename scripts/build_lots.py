@@ -15,6 +15,7 @@ z=json.load(open('data/downtown_district_simplified.json'))
 za=transform(T,Polygon(z['A'][0])).buffer(0); zb=unary_union([transform(T,Polygon(r)).buffer(0) for r in z['B']])
 dd=unary_union([za,zb]).buffer(5).buffer(-5)
 F=json.load(open('raw/developable_land_curated_2026-12-22.geojson'))['features']
+F+=json.load(open('raw/added_lots.geojson'))['features']   # open land the county has no tax parcel for, added at the owner's request
 REMOVE={'VNP-PARK'}   # owner request: Thurber Park is an actual park, not a site
 F=[f for f in F if (f['properties']['PARCELID'] or '').strip() not in REMOVE]
 groups=collections.OrderedDict()
@@ -90,7 +91,7 @@ for rows in groups.values():
     out.append({'type':'Feature','properties':{'KEY':'p-'+key,'PARCELID':s(p['PARCELID']),'ADDRESS':addr,'OWNER':own,'SF':round(sf),
       'ACRES':round(a,3),'PARCEL_ACRES':round(p['ACRES'] or 0,2),'CLASS':cls,'CONDO':'CONDO' in cls.upper(),'UNITS':n,
       'SALEDATE':s(p['SALEDATE'])[:10],'SALEPRICE':(p['SALEPRICE'] or 0) if n==1 else 0,'LAND':(p['LNDVALUEBASE'] or 0) if n==1 else 0,
-      'FILL':bool(p.get('_FILL')),'TIER':'prime' if a>=.5 else 'infill' if a>=.1 else 'small','DD':zone,'PZ':pz,'MINF':(5 if five else 3) if zone=='in' else 1},
+      **({'NOREC':1} if p.get('NOREC') else {}),'FILL':bool(p.get('_FILL')),'TIER':'prime' if a>=.5 else 'infill' if a>=.1 else 'small','DD':zone,'PZ':pz,'MINF':(5 if five else 3) if zone=='in' else 1},
       'geometry':{'type':m['type'],'coordinates':r(m['coordinates'])}})
 json.dump({'type':'FeatureCollection','features':out},open('data/lots.geojson','w'),separators=(',',':'))
 P=[f['properties'] for f in out]

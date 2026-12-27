@@ -7,7 +7,7 @@ See open land in downtown Columbus, Ohio, and test what could be built on it.
 ![3D map of downtown Columbus with open land in red](img/share.jpg)
 
 ## What you can do
-- Browse 1,006 pieces of open land: parking lots, vacant land and other unbuilt parcels.
+- Browse 1,008 pieces of open land: parking lots, vacant land and other unbuilt parcels.
 - Search by street, owner or parcel number.
 - Test a building in 3D. Set the floors, the share of the lot built on and the rent, then see the building size, apartments and yearly rent.
 - Pick a shape (box, courtyard or tower) and an apartment mix.

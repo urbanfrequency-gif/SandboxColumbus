@@ -680,8 +680,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +fact('Zoning',z[1])+(pk?fact('Parking rules',pk):'')
       +fact('County land use',many?p.CLASS.map(nice).join('<br>'):nice(p.CLASS||'Not listed'))
       +fact('Starting rent','$'+baseRent(DEF_CUTS).toFixed(2)+' per sf per year')
-      +fact(many?'Parcel numbers':'Parcel number',many?lots().map(function(f){return esc(f.properties.PARCELID)}).join('<br>'):esc(p.PARCELID)+(p.UNITS>1?' and others':''))
-      +(many?fact(p.OWNERS.length===1?'Owner':'Owners ('+p.OWNERS.length+')',p.OWNERS.map(function(o){return o?nice(o):'Multiple condo owners'}).join('<br>')):fact('Owner',p.OWNER?nice(p.OWNER):'Multiple owners'))+'</dl>'
+      +fact(many?'Parcel numbers':'Parcel number',many?lots().map(function(f){return f.properties.NOREC?'No county record':esc(f.properties.PARCELID)}).join('<br>'):p.NOREC?'No county record':esc(p.PARCELID)+(p.UNITS>1?' and others':''))
+      +(many?fact(p.OWNERS.length===1?'Owner':'Owners ('+p.OWNERS.length+')',p.OWNERS.map(function(o){return o?nice(o):lots().some(function(f){return f.properties.NOREC})?'Not on record for some lots':'Multiple condo owners'}).join('<br>')):fact('Owner',p.OWNER?nice(p.OWNER):p.NOREC?'Not on record':'Multiple owners'))+'</dl>'
       +'<p class="note">Estimates for early study. Not an appraisal.</p></div>';
     $('#fl').value=box.floors;$('#cv').value=box.cover;$('#rn').value=rent;
     $('#rn').addEventListener('input',function(e){LEVEL=+e.target.value/baseRent(CUTS);setRent();numbers()});

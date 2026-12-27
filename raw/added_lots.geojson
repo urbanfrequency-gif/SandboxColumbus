@@ -1,0 +1,98 @@
+{
+ "type": "FeatureCollection",
+ "note": "Open land with no tax parcel in the county file, added at the owner's request (Dec 27, 2026). Outlines: Franklin County Auditor lot lines (Parcel_Features, Lots layer, plat book 1 pages 262 and 240), trimmed to the neighboring tax parcels.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "PARCELID": "NOREC-1",
+    "SITEADDRESS": "W MOUND ST AT CIVIC CENTER DR",
+    "OWNERNME1": null,
+    "CLASSDSCRP": "",
+    "ACRES": 0.36538647842060634,
+    "Shape_Area": 15916.235000001612,
+    "SALEDATE": null,
+    "SALEPRICE": 0,
+    "LNDVALUEBASE": 0,
+    "NOREC": 1
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -83.00405913,
+       39.95474869
+      ],
+      [
+       -83.00398296,
+       39.95437869
+      ],
+      [
+       -83.00357169,
+       39.95443041
+      ],
+      [
+       -83.00364319,
+       39.95479632
+      ],
+      [
+       -83.00405913,
+       39.95474869
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "PARCELID": "NOREC-2",
+    "SITEADDRESS": "W MOUND ST",
+    "OWNERNME1": null,
+    "CLASSDSCRP": "",
+    "ACRES": 0.33162167125781183,
+    "Shape_Area": 14445.439999990283,
+    "SALEDATE": null,
+    "SALEPRICE": 0,
+    "LNDVALUEBASE": 0,
+    "NOREC": 1
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -83.00336891,
+       39.95445599
+      ],
+      [
+       -83.00308736,
+       39.95449042
+      ],
+      [
+       -83.00314086,
+       39.95473588
+      ],
+      [
+       -83.0031468,
+       39.95476715
+      ],
+      [
+       -83.0031887,
+       39.95498796
+      ],
+      [
+       -83.00346527,
+       39.95495438
+      ],
+      [
+       -83.00336891,
+       39.95445599
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
