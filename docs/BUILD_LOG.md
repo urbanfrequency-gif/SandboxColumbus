@@ -249,3 +249,7 @@ Removed the note under the building shapes and "not what a real building would u
 
 ### v0.35.3 (Dec 27, 2026)
 Housekeeping (owner request). README rewritten. Browsers without 3D graphics, or where the map library does not load, now get a message on the homepage in place of a button that did nothing. Added "Data Provided by Zillow Group" to About, which Zillow's terms ask for wherever its aggregate data is shown. The old branches box-all-sites, combine-lots and rent-slider can be deleted by the owner on GitHub; every commit in them is already in main.
+
+## v0.36 (Dec 27, 2026) Rent by apartment type
+Owner noticed that the apartment mix did not change the rent. Each type now has its own starting rent, from Zillow Rental Manager for ZIP 43215 (updated Dec 25, 2026): studio $1,119, one-bedroom $1,500, two-bedroom $2,253, three-bedroom $2,330. Average rent per sf = 12 x (share x rent) / (share x size), so it follows the mix: $27.48 at the starting mix, $32.05 all studios, $21.96 all three-bedrooms. The rent slider moves all four together (LEVEL). Rents show under each type.
+The start was $32.20 before. That divided the overall average rent ($1,760, all sizes) by this mix's small average apartment (656 sf), which read too high. Zillow does not say which property types its by-bedroom figures cover. Sizes are still citywide (RentCafe).

@@ -201,9 +201,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .mix input:focus-visible::-moz-range-thumb{background:var(--accent)}
 .mk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
 .mk i{display:inline-block;width:12px;height:12px;box-sizing:border-box;border:1px solid var(--ink);margin-right:6px;vertical-align:-1px}
-.mk b,.mk span{display:block}
+.mk b,.mk span,.mk small{display:block;font-size:14px}
 .mk b{font-weight:600}
-.mk span{color:var(--muted)}
+.mk span,.mk small{color:var(--muted)}
 .homes{border-top:var(--edge);padding:9px 20px 11px;display:flex;align-items:baseline;gap:10px}
 .homes b{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.05}
 .nums{display:grid;grid-template-columns:1fr 1fr;border-top:var(--edge)}
@@ -411,7 +411,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   var box={floors:3,cover:START_COVER,side:0};
   var SHAPE='box', custom=false, tiny=false, shared=false, DEF_CUTS=[];   /* building shape and open drop-down carry over from site to site */
   var SHAPES=[['box','Box','M2 3H22V17H2Z'],['court','Courtyard','M2 3H22V17H15V9H9V17H2Z'],['tower','Tower','M2 3H22V10H14V17H2ZM2 10H14M9 3V10']];
-  var bOutline=true, rent=0, CUTS=[40,80,95], MIXC=['#a32c20','#d0685c','#e9aaa2','#f8e0dc'];   /* where the apartment-mix handles sit, in percent */
+  var bOutline=true, rent=0, LEVEL=1, CUTS=[40,80,95], MIXC=['#a32c20','#d0685c','#e9aaa2','#f8e0dc'];   /* where the apartment-mix handles sit, in percent */
   var RENT_MIN=15, RENT_MAX=48;
 
   /* No map library or no 3D graphics (WebGL): say so on the homepage instead of leaving a button that does nothing. About still works. */
@@ -601,14 +601,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function parseHash(h){var ks=uniq(h.split('--').map(function(k,i){return i?'p-'+k:k})).filter(function(k){return BY[k]}).slice(0,MAX_LOTS),ok=[];
     ks.forEach(function(k){if(!overlaps(k,ok))ok.push(k)});return connected(ok)}
   /* A shared link can carry the building: #p-<parcel>&floors=5&share=65&rent=32.2&shape=court&mix=40,80,95&side=0. Anything odd in it is ignored. */
-  function settings(){return '&floors='+box.floors+'&share='+box.cover+'&rent='+rent+'&shape='+SHAPE+'&mix='+CUTS.join(',')+'&side='+box.side}
+  /* Each apartment type has its own rent (AS.units), so the mix sets the average rent per sf. The rent slider moves all four types together: LEVEL 1 is the starting rents. */
+  function baseRent(cuts){var m=[cuts[0],cuts[1]-cuts[0],cuts[2]-cuts[1],100-cuts[2]],r=0,f=0;AS.units.forEach(function(u,i){r+=m[i]*u.rent;f+=m[i]*u.sf});return 12*r/f}
+  function setRent(){rent=LEVEL*baseRent(CUTS)}
+  function settings(){return '&floors='+box.floors+'&share='+box.cover+'&rent='+(+rent.toFixed(2))+'&shape='+SHAPE+'&mix='+CUTS.join(',')+'&side='+box.side}
   function useSettings(list){var v={},any=false;(list||[]).forEach(function(x){var k=x.split('=');v[k[0]]=k[1]||''});
     function n(k,lo,hi,step){if(!/^\d+(\.\d+)?$/.test(v[k]||''))return null;any=true;return Math.min(hi,Math.max(lo,Math.round(+v[k]/step)*step))}
-    var f=n('floors',cur.properties.MINF,MAX_FLOORS,1),c=n('share',20,100,5),d=n('side',0,3,1),r=n('rent',RENT_MIN,RENT_MAX,.01);
-    if(f!==null)box.floors=f;if(c!==null)box.cover=c;if(d!==null)box.side=d;if(r!==null)rent=Math.round(r*100)/100;
+    var f=n('floors',cur.properties.MINF,MAX_FLOORS,1),c=n('share',20,100,5),d=n('side',0,3,1),r=n('rent',8,95,.01);
+    if(f!==null)box.floors=f;if(c!==null)box.cover=c;if(d!==null)box.side=d;
     if(SHAPES.some(function(x){return x[0]===v.shape})){SHAPE=v.shape;any=true}
     var m=(v.mix||'').split(',').map(Number);if(m.length===3&&v.mix&&m.every(function(x,i){return x>=(i?m[i-1]:0)&&x<=100&&x%5===0})){CUTS=m;any=true}
-    return any}
+    if(r!==null)LEVEL=r/baseRent(CUTS);setRent();return any}
   function shareLink(){var b=document.querySelector('meta[property="og:url"]').content;return b+'#'+siteHash()+($('#shareSet').checked?settings():'')}
   /* Picture for the dialog: the map around the building as it looks now. */
   function snap(done){map.once('render',function(){try{var c=map.getCanvas(),k=c.width/c.clientWidth,b=bbox(cur.geometry),p=map.project([(b[0]+b[2])/2,(b[1]+b[3])/2]),w=Math.min(600,c.clientWidth),h=w*280/600,o=document.createElement('canvas');
@@ -663,7 +666,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +'<fieldset id="shp" class="shp"><legend>Building shape</legend>'+SHAPES.map(function(x){return '<label><input type="radio" name="shp" value="'+x[0]+'"'+(x[0]===SHAPE?' checked':'')+'><span><svg viewBox="0 0 24 20" width="34" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="'+x[2]+'"/></svg>'+x[1]+'</span></label>'}).join('')+'</fieldset><p class="sub" id="shpMsg"></p>'
       +'<div class="row"><span>Apartment mix</span></div><div class="mix" id="mix" role="group" aria-label="Apartment mix"><div class="bar" aria-hidden="true">'+MIXC.map(function(c){return '<div style="background:'+c+'"></div>'}).join('')+'</div>'
       +CUTS.map(function(c,i){return '<input type="range" min="0" max="100" step="5" value="'+c+'" data-i="'+i+'" aria-label="Line between '+AS.units[i].name+' and '+AS.units[i+1].name+'">'}).join('')+'</div>'
-      +'<div class="mk" id="mk">'+AS.units.map(function(u,i){return '<div><i style="background:'+MIXC[i]+'"></i>'+u.name+'<b></b><span></span></div>'}).join('')+'</div>'
+      +'<div class="mk" id="mk">'+AS.units.map(function(u,i){return '<div><i style="background:'+MIXC[i]+'"></i>'+u.name+'<b></b><span></span><small></small></div>'}).join('')+'</div>'
       +'<p class="sub fine">Hallways, lobby and amenities take '+Math.round(100-AS.efficiency*100)+'% of the building.</p></details></section>'
       +'<div class="nums"><div><span>Building size</span><b id="oSf"></b></div><div><span>Yearly rent potential</span><b id="oRent"></b></div></div><div class="homes"><b id="oHomes"></b><span id="oAvg"></span></div>'
       +'<div class="cell under"><p class="sub" id="oUnits"></p>'
@@ -676,21 +679,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +fact('County land value',p.LAND>0?money(p.LAND)+(cut(p)?'*<span class="sub">*For the whole parcel</span>':''):p.UNITS>1?'Varies by unit':'None listed'))
       +fact('Zoning',z[1])+(pk?fact('Parking rules',pk):'')
       +fact('County land use',many?p.CLASS.map(nice).join('<br>'):nice(p.CLASS||'Not listed'))
-      +fact('Starting rent','$'+AS.rent_psf_yr.toFixed(2)+' per sf per year')
+      +fact('Starting rent','$'+baseRent(DEF_CUTS).toFixed(2)+' per sf per year')
       +fact(many?'Parcel numbers':'Parcel number',many?lots().map(function(f){return esc(f.properties.PARCELID)}).join('<br>'):esc(p.PARCELID)+(p.UNITS>1?' and others':''))
       +(many?fact(p.OWNERS.length===1?'Owner':'Owners ('+p.OWNERS.length+')',p.OWNERS.map(function(o){return o?nice(o):'Multiple condo owners'}).join('<br>')):fact('Owner',p.OWNER?nice(p.OWNER):'Multiple owners'))+'</dl>'
       +'<p class="note">Estimates for early study. Not an appraisal.</p></div>';
     $('#fl').value=box.floors;$('#cv').value=box.cover;$('#rn').value=rent;
-    $('#rn').addEventListener('input',function(e){rent=+e.target.value;numbers()});
+    $('#rn').addEventListener('input',function(e){LEVEL=+e.target.value/baseRent(CUTS);setRent();numbers()});
     $('#fl').addEventListener('input',function(e){box.floors=+e.target.value;queue()});
     $('#cv').addEventListener('input',function(e){box.cover=+e.target.value;queue()});
     /* Dragging one handle into another pushes it along, so none gets stuck. */
-    $('#mix').addEventListener('input',function(e){var i=+e.target.dataset.i,v=+e.target.value;CUTS=CUTS.map(function(c,j){return j<i?Math.min(c,v):j>i?Math.max(c,v):v});numbers()});
+    $('#mix').addEventListener('input',function(e){var i=+e.target.dataset.i,v=+e.target.value;CUTS=CUTS.map(function(c,j){return j<i?Math.min(c,v):j>i?Math.max(c,v):v});setRent();$('#rn').value=rent;numbers()});
     $('#shp').addEventListener('change',function(e){SHAPE=e.target.value;queue()});
     $('#cus').addEventListener('toggle',function(){custom=this.open});
     $('#side').addEventListener('click',function(){box.side=(box.side+1)%4;queue()});
     $('#shareBtn').addEventListener('click',openShare);
-    if(shared)$('#fresh').addEventListener('click',function(){SHAPE='box';CUTS=DEF_CUTS.slice();rent=AS.rent_psf_yr;history.replaceState(null,'','#'+siteHash());showSite(picked)});
+    if(shared)$('#fresh').addEventListener('click',function(){SHAPE='box';CUTS=DEF_CUTS.slice();LEVEL=1;setRent();history.replaceState(null,'','#'+siteHash());showSite(picked)});
     $('#back').addEventListener('click',function(){go('map')});
     $('#add').addEventListener('click',function(){setAdding(true)});
     if(many)$('#split').addEventListener('click',function(){setPicked(picked.slice(0,1));fitLot(cur)});
@@ -710,7 +713,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     $('#rnO').textContent='$'+rent.toFixed(2)+' a year';
     $('#mix').querySelectorAll('input').forEach(function(e,i){e.value=CUTS[i];e.setAttribute('aria-valuetext',AS.units.map(function(q,k){return q.name+' '+m[k]+'%'}).join(', '))});
     $('#mix').querySelectorAll('.bar div').forEach(function(e,i){e.style.width=m[i]+'%'});
-    $('#mk').querySelectorAll('div').forEach(function(e,i){e.querySelector('b').textContent=m[i]+'%';e.querySelector('span').textContent=num(c[i])+(c[i]===1?' unit':' units')});
+    $('#mk').querySelectorAll('div').forEach(function(e,i){e.querySelector('b').textContent=m[i]+'%';e.querySelector('span').textContent=num(c[i])+(c[i]===1?' unit':' units');e.querySelector('small').textContent='$'+num(AS.units[i].rent*LEVEL)+'/mo'});
     $('#oHomes').textContent=num(u);$('#oAvg').textContent=(u===1?'apartment':'apartments')+', averaging '+num(avg)+' sf';
     $('#side').disabled=box.cover>=100&&(tiny||SHAPE==='box');   /* nothing to move when the box fills the lot */
     $('#oUnits').textContent=u?'':'Too small for one average apartment.';
@@ -733,8 +736,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     +'<li><b>Housing space</b> = building size x '+p(AS.efficiency)+'. The other '+p(1-AS.efficiency)+' is hallways, lobby and amenities. The '+p(AS.efficiency)+' is my assumption. It treats every floor as housing, so a building with parking or shops inside would have fewer apartments and less apartment rent.</li>'
     +'<li><b>Apartments</b> = housing space / average apartment size. The average comes from the apartment mix you set and average Columbus sizes: '+AS.units.map(function(u){return u.name.toLowerCase()+' '+num(u.sf)+' sf'}).join(', ')+'. The starting mix of '+AS.units.map(function(u){return u.share+'%'}).join(', ')+' is my assumption.</li>'
     +'<li><b>Checked against a real building:</b> Topiary Park Crossing has 98 apartments in 85,000 sf. This math gives '+Math.floor(85000*AS.efficiency/startAvg())+' for a building that size.</li>'
-    +'<li><b>Rent potential</b> = housing space x annual rent per sf. Every apartment type uses the same rent per sf, so changing the mix does not change the rent. Apartments only, before vacancy and expenses.</li>'
-    +'<li><b>Starting rent</b> = $1,760 average monthly apartment rent x 12 / '+num(startAvg())+' sf = $'+AS.rent_psf_yr.toFixed(2)+' per sf per year. It pairs the average rent in ZIP 43215 with citywide sizes, so treat it as a starting point and set your own.</li>'
+    +'<li><b>Rent potential</b> = housing space x average annual rent per sf. Each apartment type has its own rent, so the mix changes the average. Smaller apartments usually rent for more per sf. Apartments only, before vacancy and expenses.</li>'
+    +'<li><b>Starting rents</b> are the average monthly rents in ZIP 43215: '+AS.units.map(function(u){return u.name.toLowerCase()+' $'+num(u.rent)}).join(', ')+'. With the starting mix and the sizes above, that averages $'+baseRent(DEF_CUTS).toFixed(2)+' per sf per year. The rent slider raises or lowers all four together. The sizes are citywide, so treat this as a starting point and set your own.</li>'
     +'<li><b>Zoning:</b> Most sites are in the Downtown District. The City lists height there as unlimited, and new buildings need Downtown Commission review. Most housing, office, retail and institutional uses are allowed. City guidelines suggest a minimum number of stories by address, which is where the floors slider starts. Sites are matched to a simplified copy of the City\'s district boundary.</li></ul>'
     +'<h3>Zoning sources</h3><ul>'+AS.zoning_sources.map(src).join('')+'</ul><h3>Rent and apartment sources</h3><ul>'+AS.rent_sources.map(src).join('')+'</ul><p>Rent: Data Provided by Zillow Group.</p>'}
   function src(x){return '<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>, '+esc(x.date)+'</li>'}
@@ -836,7 +839,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     $('#dimBtn').addEventListener('click',flip);ready=true;route()}
 
   Promise.all(['lots.geojson','assumptions.json','buildings.geojson','neighbors.json','land.geojson','streets.geojson','flat.geojson'].map(function(u){return fetch(C.dataPath+u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}))
-  .then(function(d){LOTS=d[0].features;AS=d[1];rent=AS.rent_psf_yr;CUTS=[0,1,2].map(function(i){return AS.units.slice(0,i+1).reduce(function(t,u){return t+u.share},0)});DEF_CUTS=CUTS.slice();var b=[1e9,1e9,-1e9,-1e9];
+  .then(function(d){LOTS=d[0].features;AS=d[1];CUTS=[0,1,2].map(function(i){return AS.units.slice(0,i+1).reduce(function(t,u){return t+u.share},0)});DEF_CUTS=CUTS.slice();setRent();var b=[1e9,1e9,-1e9,-1e9];
     NB=d[3].nb;LOTS.forEach(function(f,i){IDX[f.properties.KEY]=i});d[3].over.forEach(function(o){var a=LOTS[o[0]].properties.KEY,b=LOTS[o[1]].properties.KEY;OVER[a+'|'+b]=OVER[b+'|'+a]=1});
     LOTS.forEach(function(f){BY[f.properties.KEY]=f;var q=bbox(f.geometry);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
     bounds=[[b[0],b[1]],[b[2],b[3]]];$('#aboutLede').textContent=C.about;$('#hint').textContent='Tap any colored piece to test a building on it.';

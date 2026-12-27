@@ -10,7 +10,7 @@ The page is one file, `index.html`. Each city needs a data folder and a `CITIES`
 | `land.geojson` | Optional look, required file: `k` = `park` or `water` (scripts/build_land.py); use an empty FeatureCollection if there is none |
 | `streets.geojson` | Street names, bridges and highways (scripts/build_streets.py); use an empty FeatureCollection if there is none |
 | `neighbors.json` | `nb`: indexes of pieces touching or within 25 ft. `over`: overlapping pairs that can't be combined |
-| `assumptions.json` | efficiency, unit_sf, rent_psf_yr, rent_sources, zoning_sources |
+| `assumptions.json` | efficiency, units (name, sf, share, monthly rent), shape, rent_sources, zoning_sources |
 
 All coordinates are lat/long (EPSG:4326). Measure area and distance in the local State Plane system in feet, never in degrees.
 
