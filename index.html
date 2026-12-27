@@ -247,7 +247,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .lots b{font-weight:600}
 .x{background:none;border:0;color:var(--accent);font-weight:600;text-decoration:underline;min-height:44px}
 @media (max-width:819px){
-  #panel.adding{max-height:44%}
+  #panel{max-height:max(170px,min(58%,calc(100% - var(--bar) - 260px)))}
+  #panel.adding{max-height:max(170px,min(44%,calc(100% - var(--bar) - 260px)))}
   #panel{opacity:.999}   /* a fully solid panel makes some browsers leave a blank strip at the top of the map */
   .top{padding:env(safe-area-inset-top) 4px 0 16px;gap:0}
   .brand{margin-right:auto}
@@ -474,7 +475,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     fc.small=small;return fc}
 
   /* ---------- Camera ---------- */
-  function pad(){return isDesk()?{top:36,bottom:40,left:40,right:64}:{top:66,bottom:Math.min($('#panel').offsetHeight,innerHeight*.6)+(view==='site'?95:14),left:20,right:20}}
+  /* Room around a fitted lot. The top 54 px on phones clears the map buttons. The rest is a share of the map left above the panel, so a short window never squeezes the lot into a sliver (which zooms far out). */
+  function pad(){if(isDesk())return {top:36,bottom:40,left:40,right:64};
+    var H=map.getContainer().clientHeight,top=54,sheet=Math.min($('#panel').offsetHeight,H*.7),free=Math.max(60,H-sheet-top),site=view==='site';
+    return {top:top+Math.min(14,free*.05),bottom:sheet+Math.min(site?95:14,free*(site?.38:.05)),left:20,right:20}}
   /* Keeps people near the lots. Zoomed out, the lots fill the view and it barely moves; zoomed in, any lot can sit mid-screen.
      Our own camera moves are free; only drags, pinches and scrolls are held back. */
   var auto=false, rest=null, SOUTH=.0035;   /* in 3D the map can move about 1,300 ft past the south edge */

@@ -228,3 +228,6 @@ Tab icon is now an original sand cube with smooth, wavy layers (owner request), 
 
 ### v0.34.2 (Dec 27, 2026)
 Phones: smaller buttons on the map (owner request). 2D/3D, Layers and Hide buildings went from 50 to 36 px tall, zoom and north from 40 to 34 px wide, with thinner borders; the top row has a larger invisible tap area. Computer sizes unchanged. Also fixed the Share button's top edge being cut off on phones.
+
+### v0.34.3 (Dec 27, 2026)
+Short phone windows (for example the preview inside the Claude app, about 450 px tall): opening a site stayed zoomed out at 5000 ft to 1 mile and the menu covered most of the map. Older bug, also in v0.34.1; not caused by the smaller buttons. The room kept around a fitted lot now scales with the map that is left above the menu, and the menu leaves about 260 px for the map. New check in test_page.py.

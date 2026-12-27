@@ -33,6 +33,7 @@ try:
     g.click('#add'); g.wait_for_timeout(1200); check('add-lots mode opens',g.is_visible('#done')); g.click('#done'); g.wait_for_timeout(800)
     s=page('shared',390,844,'#'+key+'&floors=12&share=50&rent=40&shape=court&mix=20,60,90&side=1'); v=[s.input_value(x) for x in ('#fl','#cv','#rn')]+[s.locator('#mix input').nth(1).input_value()]; check('shared link opens the same building',v==['12','50','40','60'] and s.is_visible('.got'))
     s.click('#shareBtn'); check('share link carries the settings',s.input_value('#shareUrl').endswith('#'+key+'&floors=12&share=50&rent=40&shape=court&mix=20,60,90&side=1')); s.click('#shareClose'); s.click('#fresh'); check('start fresh clears it',s.input_value('#cv')=='65' and not s.is_visible('.got'))
+    q=page('short',390,450,'#'+key); r=q.evaluate("[document.querySelector('#panel').getBoundingClientRect().top,parseInt(document.querySelector('.maplibregl-ctrl-scale').textContent),document.querySelector('.maplibregl-ctrl-scale').textContent]"); check('short window keeps the lot close and the map visible',r[0]>230 and r[1]<=500 and 'ft' in r[2])
     page('desktop',1200,760,'#'+key); b.close()
 finally: srv.kill(); shutil.rmtree(R)
 print('screenshots in',out); sys.exit(bool(bad))
