@@ -63,6 +63,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .card .lede{margin:0 0 18px;font-size:17px;max-width:32em}
 .go{min-height:50px;padding:0 24px;border:0;background:var(--red);color:var(--cream);font-weight:600;font-size:17px}
 .go:hover{background:var(--black)}
+.nomap{margin:0;padding:12px 14px;border:3px solid var(--red);font-weight:600}
+.go[hidden]{display:none}
 .feats{padding:clamp(36px,5vw,64px) clamp(8px,3.7vw,48px) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px 44px}
 .feats div{border-top:3px solid var(--black);padding-top:14px}
 .feats h2{margin:0 0 8px;font-size:32px;line-height:1.1}
@@ -412,6 +414,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   var bOutline=true, rent=0, CUTS=[40,80,95], MIXC=['#a32c20','#d0685c','#e9aaa2','#f8e0dc'];   /* where the apartment-mix handles sit, in percent */
   var RENT_MIN=15, RENT_MAX=48;
 
+  /* No map library or no 3D graphics (WebGL): say so on the homepage instead of leaving a button that does nothing. About still works. */
+  function noMap(t){$('#home').hidden=false;$('#mapTop').hidden=$('#panel').hidden=true;var b=$('#openMap'),p=document.createElement('p');p.className='nomap';p.setAttribute('role','alert');p.textContent=t;b.parentNode.insertBefore(p,b);b.hidden=true;$('#homePic').disabled=true;$('#cityPills').hidden=true;
+    $('#aboutLede').textContent=C.about;var a=$('#about');$('#aboutBtn2').addEventListener('click',function(){a.classList.add('open')});$('#aboutClose').addEventListener('click',function(){a.classList.remove('open')})}
+  if(!window.maplibregl)return noMap('The map did not load. Check your connection, then refresh the page.');
+  if(!(function(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}})())return noMap('This map needs 3D graphics, which are turned off in this browser. Try another browser, or your phone.');
   var map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':css('--bg')||'#eef0f2'}}]},
     center:C.center,zoom:C.zoom,minZoom:11,maxZoom:20,maxPitch:62,pixelRatio:Math.min(devicePixelRatio||1,2),attributionControl:false,dragRotate:false,pitchWithRotate:true});
   map.touchZoomRotate.disableRotation();
@@ -729,7 +736,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     +'<li><b>Rent potential</b> = housing space x annual rent per sf. Every apartment type uses the same rent per sf, so changing the mix does not change the rent. Apartments only, before vacancy and expenses.</li>'
     +'<li><b>Starting rent</b> = $1,760 average monthly apartment rent x 12 / '+num(startAvg())+' sf = $'+AS.rent_psf_yr.toFixed(2)+' per sf per year. It pairs the average rent in ZIP 43215 with citywide sizes, so treat it as a starting point and set your own.</li>'
     +'<li><b>Zoning:</b> Most sites are in the Downtown District. The City lists height there as unlimited, and new buildings need Downtown Commission review. Most housing, office, retail and institutional uses are allowed. City guidelines suggest a minimum number of stories by address, which is where the floors slider starts. Sites are matched to a simplified copy of the City\'s district boundary.</li></ul>'
-    +'<h3>Zoning sources</h3><ul>'+AS.zoning_sources.map(src).join('')+'</ul><h3>Rent and apartment sources</h3><ul>'+AS.rent_sources.map(src).join('')+'</ul>'}
+    +'<h3>Zoning sources</h3><ul>'+AS.zoning_sources.map(src).join('')+'</ul><h3>Rent and apartment sources</h3><ul>'+AS.rent_sources.map(src).join('')+'</ul><p>Rent: Data Provided by Zillow Group.</p>'}
   function src(x){return '<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>, '+esc(x.date)+'</li>'}
 
   /* ---------- Views ---------- */
