@@ -195,3 +195,6 @@ Removed the "Parking or retail floors" slider (owner request). Every floor now c
 
 ### v0.33.2 (Dec 27, 2026)
 Stepped shape replaced by a plain box, now the default (owner request). Order: Box, Courtyard, Tower. The box goes straight up and spreads the same floor area evenly over all floors, so it still matches the building size shown. Small or narrow lots use the same box.
+
+### v0.33.3 (Dec 27, 2026)
+Removed notes from the site menu that repeat About (owner request): rent is before vacancy and expenses, size test, cutouts and smaller upper floors, ZIP 43215 rent basis. "Not an approved design" and "new buildings often rent for more" were dropped entirely; the owner finds them self-explanatory. Warnings that apply to one lot stay (zoning edge or outside Downtown, very small piece, too small for one apartment).
