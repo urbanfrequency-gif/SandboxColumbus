@@ -214,3 +214,6 @@ Removed "Set the height and watch the size and rent change." from the homepage. 
 
 ### v0.33.8 (Dec 27, 2026)
 Small-lot note under the building shapes now reads "This lot is too small for customization." (owner wording).
+
+### v0.33.9 (Dec 27, 2026)
+Link preview for LinkedIn, texts and similar (owner request): title, one line and img/share.jpg (1200 x 630). Works once it is on the public site, since the picture address points there. Every link shows the same preview, because the part after # is never sent to the site that builds the preview.
