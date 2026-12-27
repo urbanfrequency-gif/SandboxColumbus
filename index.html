@@ -610,7 +610,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   function queue(){numbers();if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;drawBox()})}
   function drawBox(){if(!ready||!cur)return;var d=massing(cur,box.cover/100,box.side,box.floors,SHAPE),e=$('#shpMsg');
     map.getSource('box').setData({type:'FeatureCollection',features:d.features});
-    if(e){e.textContent=d.small?'This lot is too small or narrow for cutouts, so the building stays a box.':'The shape changes the picture, not the numbers.';$('#shp').disabled=tiny=d.small;cusLine()}}
+    if(e){e.textContent=d.small?'This lot is too small for customization.':'The shape changes the picture, not the numbers.';$('#shp').disabled=tiny=d.small;cusLine()}}
   function cusLine(){$('#cusO').textContent=(tiny?'Box':SHAPES.filter(function(x){return x[0]===SHAPE})[0][1])+', '+mix().join(' / ')}
 
   function startAvg(){return AS.units.reduce(function(t,u){return t+u.sf*u.share},0)/100}

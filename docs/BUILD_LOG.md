@@ -211,3 +211,6 @@ Removed "Set the height and watch the size and rent change." from the homepage. 
 ### v0.33.7 (Dec 27, 2026)
 - South side highway labels (owner request): where I-70 and I-71 share the road only "I-70 / I-71" shows, centered between the two directions. The single labels start where the roads split. Done in build_streets.py; only label lines changed.
 - "Hide nearby buildings" moved from the site menu to the top left of the map ("Hide buildings" on phones). It shows only in the 3D site view with the buildings layer on. Spot suggested by Claude; owner was not sure where it should go.
+
+### v0.33.8 (Dec 27, 2026)
+Small-lot note under the building shapes now reads "This lot is too small for customization." (owner wording).
