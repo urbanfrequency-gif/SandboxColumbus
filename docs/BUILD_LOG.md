@@ -266,3 +266,6 @@ Building heights (owner request). Compared the 15 buildings from v0.36.1 with an
 Kept on county height because they were built after the 2022 flight: 2790, 3248, 3328, and the new parts of 2735 and 2848. Six small buildings with bare ground in the 2022 scan were also kept.
 Not in the county footprints, so not on the map: the Merchant tower beside North Market. Building at 39.95488,-82.99608 (360 S Third St at E Mound St) is gone in the 2026 photo; still drawn, 13 ft.
 Removed "Neighborhood overlay, coming" from Layers. Redrew home-3d.jpg, home-3d-small.jpg, share.jpg.
+
+### v0.36.4 (Dec 28, 2026)
+Removed the "Parking rules" row (Zone A / Zone B) from the site details (owner request). The PZ field stays in lots.geojson, unused.

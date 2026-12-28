@@ -649,7 +649,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
     return ['Outside the Downtown District. A height limit may apply here.','<b>Not Downtown District</b><span class="sub">Zoning here has not been looked up. Some zones nearby cap height at 35 feet.</span>']}
   function renderDetail(){
     var p=cur.properties,z=zoning(p),yr=(p.SALEDATE||'').slice(0,4),many=picked.length>1,same=sameOwner(),first=BY[picked[0]].properties;
-    var pk=p.PZ==='A'?'Zone A: new stand-alone parking lots are not allowed':p.PZ==='B'?'Zone B: stand-alone parking lots can be approved':'';
     var head='<h2>'+(many?'Combined site: '+picked.length+' lots':title(p))+'</h2><p class="meta lead">'+(p.ACRES>=.1?p.ACRES.toFixed(2)+' acres':num(p.SF)+' sf')+' of open land'+(many?' · starting at '+title(first):p.UNITS>1?' · shared by '+num(p.UNITS)+' county records':'')+'</p>';
     var sameBtn=same.length?'<button class="btn2" id="same">Same owner: add '+same.length+(same.length===1?' lot':' lots')+'</button> ':'';
     var list=many?'<div class="cell"><h3 class="lh">Lots in this site</h3><ul class="lots">'+lots().map(function(f){var q=f.properties;return '<li><span><b>'+title(q)+'</b><span class="meta">'+size(q)+'</span></span><button class="x" data-k="'+q.KEY+'" aria-label="Remove '+title(q)+'">Remove</button></li>'}).join('')+'</ul></div>':'';
@@ -676,7 +675,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       :fact('Open land',num(p.SF)+' sf'+(cut(p)?'*':'')+cleared()+(cut(p)?'<span class="sub">*Whole parcel: '+p.PARCEL_ACRES.toFixed(2)+' acres per the county</span>':''))
       +fact('Last recorded sale',p.SALEPRICE>0?money(p.SALEPRICE)+(yr?' ('+esc(yr)+')':'')+'<span class="sub">May be old, or include other property</span>':p.UNITS>1?'Varies by unit':'No price on record')
       +fact('County land value',p.LAND>0?money(p.LAND)+(cut(p)?'*<span class="sub">*For the whole parcel</span>':''):p.UNITS>1?'Varies by unit':'None listed'))
-      +fact('Zoning',z[1])+(pk?fact('Parking rules',pk):'')
+      +fact('Zoning',z[1])
       +fact('County land use',many?p.CLASS.map(nice).join('<br>'):nice(p.CLASS||'Not listed'))
       +fact('Starting rent','$'+baseRent(DEF_CUTS).toFixed(2)+' per sf per year')
       +fact(many?'Parcel numbers':'Parcel number',many?lots().map(function(f){return f.properties.NOREC?'No county record':esc(f.properties.PARCELID)}).join('<br>'):p.NOREC?'No county record':esc(p.PARCELID)+(p.UNITS>1?' and others':''))
