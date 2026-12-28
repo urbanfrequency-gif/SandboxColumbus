@@ -269,3 +269,6 @@ Removed "Neighborhood overlay, coming" from Layers. Redrew home-3d.jpg, home-3d-
 
 ### v0.36.4 (Dec 28, 2026)
 Removed the "Parking rules" row (Zone A / Zone B) from the site details (owner request). The PZ field stays in lots.geojson, unused.
+
+### v0.36.5 (Dec 28, 2026)
+Parcel numbers in the site details link to the Franklin County Auditor page for that parcel, in a new tab (owner request). Format is the auditor's own permalink: digits only plus 00. The two added lots without a county record have no link. A new city needs its own link format in parcelLink().

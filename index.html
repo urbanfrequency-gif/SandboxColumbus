@@ -561,6 +561,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
   /* ---------- Search ---------- */
   function road(a){return a.replace(/\bBL\b/g,'BLVD').replace(/\bAV\b/g,'AVE').replace(/\bAL\b/g,'ALY')}
+  /* The county auditor's permanent link for a parcel: digits only, plus 00. */
+  function parcelLink(p){if(p.NOREC)return 'No county record';var id=esc(p.PARCELID);return '<a href="https://audr-apps.franklincountyohio.gov/redir/Link/Parcel/'+p.PARCELID.replace(/\D/g,'')+'00" target="_blank" rel="noopener" aria-label="Parcel '+id+' on the county auditor website, opens in a new tab">'+id+'</a>'}
   function title(p){return p.ADDRESS?nice(road(p.ADDRESS)):'Parcel '+esc(p.PARCELID)}
   function size(p){return p.ACRES>=.1?p.ACRES.toFixed(2)+' acres':num(p.SF)+' sf'}
   function search(){var q=$('#q').value.trim().toUpperCase(),el=$('#results');if(q.length<2){el.innerHTML='';return}
@@ -678,7 +680,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
       +fact('Zoning',z[1])
       +fact('County land use',many?p.CLASS.map(nice).join('<br>'):nice(p.CLASS||'Not listed'))
       +fact('Starting rent','$'+baseRent(DEF_CUTS).toFixed(2)+' per sf per year')
-      +fact(many?'Parcel numbers':'Parcel number',many?lots().map(function(f){return f.properties.NOREC?'No county record':esc(f.properties.PARCELID)}).join('<br>'):p.NOREC?'No county record':esc(p.PARCELID)+(p.UNITS>1?' and others':''))
+      +fact(many?'Parcel numbers':'Parcel number',many?lots().map(function(f){return parcelLink(f.properties)}).join('<br>'):parcelLink(p)+(p.UNITS>1?' and others':''))
       +(many?fact(p.OWNERS.length===1?'Owner':'Owners ('+p.OWNERS.length+')',p.OWNERS.map(function(o){return o?nice(o):lots().some(function(f){return f.properties.NOREC})?'Not on record for some lots':'Multiple condo owners'}).join('<br>')):fact('Owner',p.OWNER?nice(p.OWNER):p.NOREC?'Not on record':'Multiple owners'))+'</dl>'
       +'<p class="note">Estimates for early study. Not an appraisal.</p></div>';
     $('#fl').value=box.floors;$('#cv').value=box.cover;$('#rn').value=rent;
